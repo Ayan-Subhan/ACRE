@@ -1,0 +1,66 @@
+43,526 host windows, 78 devices, 38,028 benign
+
+=== 0. encoding: every absence is NaN, no absence is 0.0 ===
+  gap_mean_s   NaN 36,700 (84.32%)  genuine 0.0 0  measurable 15.68%
+  gap_cv       NaN 36,700 (84.32%)  genuine 0.0 0  measurable 15.68%
+  ipt_mean_s   NaN 17,139 (39.38%)  genuine 0.0 0  measurable 60.62%
+  ipt_cv       NaN 17,139 (39.38%)  genuine 0.0 0  measurable 60.62%
+  ipt_cv absent exactly when pkts_out < 3: True
+  ipt_n == pkts_out - 1 in every window: True   (so ipt_n is a volume feature)
+
+=== 1. a threshold calibrated on one device, applied to another ===
+    split conformal, 1% budget, isolation forest on all 9 features with
+    absences filled at -1.0, 50/25/25 per device, diagonal on the held-out slice
+
+                 dom-1      air-1      bld-1      bld-2   cam-st-1  cam-mus-1     pred-1
+dom-1             0.33       1.00       1.85       2.34       0.00       0.00      24.85
+air-1             0.70       0.38       0.12       0.00       0.00       0.00       0.00
+bld-1             1.31       1.19       0.23       1.37       0.00       0.00       8.61
+bld-2             1.68       1.43       1.10       1.56       0.00       0.00      23.87
+cam-st-1         71.26      69.59      51.50      47.66       0.33       0.62      24.85
+cam-mus-1        22.10      21.38      17.13      22.66       0.41       0.00       0.00
+pred-1            0.78       1.15       0.12       0.39       0.00       0.00       0.78
+
+  diagonal   mean 0.51%  max 1.56%
+  transfer   mean 10.07%  min 0.00%  max 71.26%
+  within half a budget: 23.8% of 42 ordered pairs
+  blowout cell invariant at 71.26% across fill constants -1, -10, -999
+
+=== 2. does modal-vector overlap predict transfer, and does family? ===
+  overlap vs distance from budget: rho -0.775  p 1.7e-09  (n=42 ordered)
+  family  vs distance from budget: rho -0.318  p 0.04
+  overlap, 21 unordered pairs:     rho -0.827  p 3.8e-06  (1 same-family pair(s) only)
+
+  the counterexamples, which carry the conclusion rather than the correlation:
+    bld-1      and bld-2      overlap 0.750   1.37% and  1.10%   [same family]
+    air-1      and dom-1      overlap 0.744   0.70% and  1.00%   [CROSS-FAMILY]
+    cam-st-1   and cam-mus-1  overlap 0.512   0.62% and  0.41%   [CROSS-FAMILY]
+
+=== 3. can a device certify a 1% budget at all? ===
+    k = ceil((n+1)(1-alpha)); k <= n needs n >= 99, which is 1/(n+1) <= alpha;
+    k <  n needs n >= 199, below which the threshold is the calibration maximum
+  per device, 78 devices: 5 interior, 53 saturated, 20 uncertifiable
+  pooled by family, 12 families: 9 interior, 1 saturated, 2 uncertifiable (72 of 78 devices certify)
+
+=== 4. which directional claims hold PER DEVICE? ===
+    for a raw feature there is nothing to train, so leave-one-device-out is
+    just the AUC on each device separately. Pooled mixes devices.
+
+feature / class          devices  pooled    mean   worst  rho(n,AUC)  verdict
+ipt_cv / BruteForce            8   0.964   0.974   0.880      +0.112  holds per device
+ipt_cv / DDoS                  6   0.696   0.809   0.584      -0.478  holds per device
+ipt_cv / Recon                 8   0.397   0.654   0.239      -0.833  AGGREGATES DISAGREE IN SIGN, quote neither
+ipt_cv / C2                    6   0.565   0.464   0.173      +0.754  AGGREGATES DISAGREE IN SIGN, quote neither
+gap_cv / BruteForce            6   0.310   0.575   0.229      -0.986  AGGREGATES DISAGREE IN SIGN, quote neither
+gap_cv / Recon                 6   0.291   0.500   0.197      -0.383  aggregates agree, weak
+
+=== 5. is C2 detection a volume threshold in disguise? ===
+feature set               pooled    mean   worst   per-fold sorted
+everything (12)            0.938   0.965   0.869   0.87 0.93 0.99 1.00 1.00 1.00
+no direct volume (5)       0.940   0.947   0.822   0.82 0.92 0.96 0.98 1.00 1.00
+volume: pkts+bytes         0.851   0.916   0.618   0.62 0.92 0.98 0.98 0.99 1.00
+volume: all four           0.776   0.891   0.624   0.62 0.81 0.92 0.99 0.99 1.00
+ipt_cv alone               0.844   0.839   0.726   0.73 0.78 0.82 0.84 0.90 0.96
+absence indicator alone    0.459   0.634   0.473   0.47 0.50 0.66 0.67 0.75 0.76
+
+all assertions passed

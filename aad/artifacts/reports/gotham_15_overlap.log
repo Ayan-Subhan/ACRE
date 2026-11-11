@@ -1,0 +1,40 @@
+devices: 78
+  with >= 396 benign windows (threshold exists):   58
+  with >= 796 benign windows (interior quantile):  5
+  qualifying devices: air-quality-1, building-monitor-1, domotic-monitor-1, ip-camera-museum-1, ip-camera-street-1
+
+  NOTE building-monitor-2: n_cal 128 saturates, threshold is the calibration maximum, effective budget 0.775%
+
+  NOTE predictive-maintenance-1: n_cal 127 saturates, threshold is the calibration maximum, effective budget 0.781%
+
+42 off-diagonal pairs
+
+=== strongest and weakest overlap ===
+            cal_on         applied_to  same_family  overlap    fpr  off_budget
+building-monitor-1 building-monitor-2         True   0.7500 1.3672      0.1358
+building-monitor-2 building-monitor-1         True   0.7500 1.0995      0.0412
+     air-quality-1  domotic-monitor-1        False   0.7440 0.6959      0.1575
+ domotic-monitor-1      air-quality-1        False   0.7440 1.0024      0.0010
+ip-camera-street-1 ip-camera-museum-1        False   0.5124 0.6227      0.2057
+ip-camera-museum-1 ip-camera-street-1        False   0.5124 0.4108      0.3863
+  ...
+                  cal_on         applied_to  same_family  overlap  fpr  off_budget
+      building-monitor-1 ip-camera-street-1        False      0.0  0.0       2.301
+           air-quality-1 ip-camera-museum-1        False      0.0  0.0       2.301
+           air-quality-1 ip-camera-street-1        False      0.0  0.0       2.301
+       domotic-monitor-1 ip-camera-museum-1        False      0.0  0.0       2.301
+       domotic-monitor-1 ip-camera-street-1        False      0.0  0.0       2.301
+predictive-maintenance-1 ip-camera-museum-1        False      0.0  0.0       2.301
+
+=== does overlap predict distance from budget? ===
+  Spearman rho = -0.775   p = 1.69e-09   (n = 42)
+  negative rho means more shared mass -> closer to budget, which is the hypothesis
+
+=== same family against different family ===
+             pairs  mean_overlap  mean_fpr  mean_off_budget  within_half_budget
+same_family                                                                    
+False           40         0.213    10.514            1.294                20.0
+True             2         0.750     1.233            0.089               100.0
+
+  overlap  vs off_budget: rho -0.775  p 1.69e-09
+  family   vs off_budget: rho -0.318  p 3.99e-02
