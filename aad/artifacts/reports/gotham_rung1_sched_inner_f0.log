@@ -1,0 +1,260 @@
+42,505 windows, 56 features, seeds [42, 7, 2026], folds [0]
+
+Epoch 33: ReduceLROnPlateau reducing learning rate to 0.0005000000237487257.
+
+Epoch 46: ReduceLROnPlateau reducing learning rate to 0.0002500000118743628.
+
+Epoch 53: ReduceLROnPlateau reducing learning rate to 0.0001250000059371814.
+Restoring model weights from the end of the best epoch: 39.
+Epoch 54: early stopping
+
+Epoch 19: ReduceLROnPlateau reducing learning rate to 0.0005000000237487257.
+
+Epoch 31: ReduceLROnPlateau reducing learning rate to 0.0002500000118743628.
+
+Epoch 38: ReduceLROnPlateau reducing learning rate to 0.0001250000059371814.
+Restoring model weights from the end of the best epoch: 24.
+Epoch 39: early stopping
+
+Epoch 27: ReduceLROnPlateau reducing learning rate to 0.0005000000237487257.
+
+Epoch 42: ReduceLROnPlateau reducing learning rate to 0.0002500000118743628.
+
+Epoch 53: ReduceLROnPlateau reducing learning rate to 0.0001250000059371814.
+
+Epoch 60: ReduceLROnPlateau reducing learning rate to 6.25000029685907e-05.
+Restoring model weights from the end of the best epoch: 46.
+Epoch 61: early stopping
+fold0_inner1 seed 42: saved, 532s
+
+Epoch 33: ReduceLROnPlateau reducing learning rate to 0.0005000000237487257.
+
+Epoch 40: ReduceLROnPlateau reducing learning rate to 0.0002500000118743628.
+Restoring model weights from the end of the best epoch: 26.
+Epoch 41: early stopping
+
+Epoch 27: ReduceLROnPlateau reducing learning rate to 0.0005000000237487257.
+
+Epoch 34: ReduceLROnPlateau reducing learning rate to 0.0002500000118743628.
+Restoring model weights from the end of the best epoch: 20.
+Epoch 35: early stopping
+
+Epoch 35: ReduceLROnPlateau reducing learning rate to 0.0005000000237487257.
+
+Epoch 42: ReduceLROnPlateau reducing learning rate to 0.0002500000118743628.
+Restoring model weights from the end of the best epoch: 28.
+Epoch 43: early stopping
+fold0_inner1 seed 7: saved, 439s
+
+Epoch 21: ReduceLROnPlateau reducing learning rate to 0.0005000000237487257.
+
+Epoch 31: ReduceLROnPlateau reducing learning rate to 0.0002500000118743628.
+
+Epoch 45: ReduceLROnPlateau reducing learning rate to 0.0001250000059371814.
+
+Epoch 52: ReduceLROnPlateau reducing learning rate to 6.25000029685907e-05.
+Restoring model weights from the end of the best epoch: 38.
+Epoch 53: early stopping
+
+Epoch 28: ReduceLROnPlateau reducing learning rate to 0.0005000000237487257.
+
+Epoch 41: ReduceLROnPlateau reducing learning rate to 0.0002500000118743628.
+
+Epoch 52: ReduceLROnPlateau reducing learning rate to 0.0001250000059371814.
+
+Epoch 59: ReduceLROnPlateau reducing learning rate to 6.25000029685907e-05.
+Restoring model weights from the end of the best epoch: 45.
+Epoch 60: early stopping
+
+Epoch 20: ReduceLROnPlateau reducing learning rate to 0.0005000000237487257.
+
+Epoch 48: ReduceLROnPlateau reducing learning rate to 0.0002500000118743628.
+
+Epoch 55: ReduceLROnPlateau reducing learning rate to 0.0001250000059371814.
+Restoring model weights from the end of the best epoch: 41.
+Epoch 56: early stopping
+fold0_inner1 seed 2026: saved, 589s
+
+Epoch 47: ReduceLROnPlateau reducing learning rate to 0.0005000000237487257.
+
+Epoch 57: ReduceLROnPlateau reducing learning rate to 0.0002500000118743628.
+
+Epoch 73: ReduceLROnPlateau reducing learning rate to 0.0001250000059371814.
+
+Epoch 80: ReduceLROnPlateau reducing learning rate to 6.25000029685907e-05.
+Restoring model weights from the end of the best epoch: 66.
+Epoch 81: early stopping
+
+Epoch 14: ReduceLROnPlateau reducing learning rate to 0.0005000000237487257.
+
+Epoch 23: ReduceLROnPlateau reducing learning rate to 0.0002500000118743628.
+
+Epoch 35: ReduceLROnPlateau reducing learning rate to 0.0001250000059371814.
+
+Epoch 42: ReduceLROnPlateau reducing learning rate to 6.25000029685907e-05.
+Restoring model weights from the end of the best epoch: 28.
+Epoch 43: early stopping
+
+Epoch 13: ReduceLROnPlateau reducing learning rate to 0.0005000000237487257.
+
+Epoch 35: ReduceLROnPlateau reducing learning rate to 0.0002500000118743628.
+
+Epoch 42: ReduceLROnPlateau reducing learning rate to 0.0001250000059371814.
+Restoring model weights from the end of the best epoch: 28.
+Epoch 43: early stopping
+fold0_inner2 seed 42: saved, 531s
+
+Epoch 24: ReduceLROnPlateau reducing learning rate to 0.0005000000237487257.
+
+Epoch 34: ReduceLROnPlateau reducing learning rate to 0.0002500000118743628.
+
+Epoch 48: ReduceLROnPlateau reducing learning rate to 0.0001250000059371814.
+
+Epoch 55: ReduceLROnPlateau reducing learning rate to 6.25000029685907e-05.
+Restoring model weights from the end of the best epoch: 41.
+Epoch 56: early stopping
+
+Epoch 12: ReduceLROnPlateau reducing learning rate to 0.0005000000237487257.
+
+Epoch 20: ReduceLROnPlateau reducing learning rate to 0.0002500000118743628.
+
+Epoch 42: ReduceLROnPlateau reducing learning rate to 0.0001250000059371814.
+
+Epoch 49: ReduceLROnPlateau reducing learning rate to 6.25000029685907e-05.
+Restoring model weights from the end of the best epoch: 35.
+Epoch 50: early stopping
+
+Epoch 16: ReduceLROnPlateau reducing learning rate to 0.0005000000237487257.
+
+Epoch 31: ReduceLROnPlateau reducing learning rate to 0.0002500000118743628.
+
+Epoch 43: ReduceLROnPlateau reducing learning rate to 0.0001250000059371814.
+
+Epoch 51: ReduceLROnPlateau reducing learning rate to 6.25000029685907e-05.
+
+Epoch 72: ReduceLROnPlateau reducing learning rate to 3.125000148429535e-05.
+
+Epoch 91: ReduceLROnPlateau reducing learning rate to 1.5625000742147677e-05.
+
+Epoch 103: ReduceLROnPlateau reducing learning rate to 1e-05.
+Restoring model weights from the end of the best epoch: 145.
+Epoch 160: early stopping
+fold0_inner2 seed 7: saved, 1410s
+
+Epoch 25: ReduceLROnPlateau reducing learning rate to 0.0005000000237487257.
+
+Epoch 33: ReduceLROnPlateau reducing learning rate to 0.0002500000118743628.
+
+Epoch 45: ReduceLROnPlateau reducing learning rate to 0.0001250000059371814.
+
+Epoch 54: ReduceLROnPlateau reducing learning rate to 6.25000029685907e-05.
+
+Epoch 61: ReduceLROnPlateau reducing learning rate to 3.125000148429535e-05.
+Restoring model weights from the end of the best epoch: 47.
+Epoch 62: early stopping
+
+Epoch 42: ReduceLROnPlateau reducing learning rate to 0.0005000000237487257.
+
+Epoch 49: ReduceLROnPlateau reducing learning rate to 0.0002500000118743628.
+Restoring model weights from the end of the best epoch: 35.
+Epoch 50: early stopping
+
+Epoch 14: ReduceLROnPlateau reducing learning rate to 0.0005000000237487257.
+
+Epoch 32: ReduceLROnPlateau reducing learning rate to 0.0002500000118743628.
+
+Epoch 59: ReduceLROnPlateau reducing learning rate to 0.0001250000059371814.
+
+Epoch 66: ReduceLROnPlateau reducing learning rate to 6.25000029685907e-05.
+Restoring model weights from the end of the best epoch: 52.
+Epoch 67: early stopping
+fold0_inner2 seed 2026: saved, 820s
+
+Epoch 18: ReduceLROnPlateau reducing learning rate to 0.0005000000237487257.
+
+Epoch 31: ReduceLROnPlateau reducing learning rate to 0.0002500000118743628.
+
+Epoch 39: ReduceLROnPlateau reducing learning rate to 0.0001250000059371814.
+
+Epoch 48: ReduceLROnPlateau reducing learning rate to 6.25000029685907e-05.
+
+Epoch 55: ReduceLROnPlateau reducing learning rate to 3.125000148429535e-05.
+
+Epoch 68: ReduceLROnPlateau reducing learning rate to 1.5625000742147677e-05.
+
+Epoch 75: ReduceLROnPlateau reducing learning rate to 1e-05.
+Restoring model weights from the end of the best epoch: 61.
+Epoch 76: early stopping
+
+Epoch 31: ReduceLROnPlateau reducing learning rate to 0.0005000000237487257.
+
+Epoch 38: ReduceLROnPlateau reducing learning rate to 0.0002500000118743628.
+
+Epoch 51: ReduceLROnPlateau reducing learning rate to 0.0001250000059371814.
+
+Epoch 58: ReduceLROnPlateau reducing learning rate to 6.25000029685907e-05.
+Restoring model weights from the end of the best epoch: 44.
+Epoch 59: early stopping
+
+Epoch 21: ReduceLROnPlateau reducing learning rate to 0.0005000000237487257.
+
+Epoch 37: ReduceLROnPlateau reducing learning rate to 0.0002500000118743628.
+
+Epoch 65: ReduceLROnPlateau reducing learning rate to 0.0001250000059371814.
+
+Epoch 72: ReduceLROnPlateau reducing learning rate to 6.25000029685907e-05.
+Restoring model weights from the end of the best epoch: 58.
+Epoch 73: early stopping
+fold0_inner3 seed 42: saved, 933s
+
+Epoch 34: ReduceLROnPlateau reducing learning rate to 0.0005000000237487257.
+
+Epoch 49: ReduceLROnPlateau reducing learning rate to 0.0002500000118743628.
+
+Epoch 56: ReduceLROnPlateau reducing learning rate to 0.0001250000059371814.
+Restoring model weights from the end of the best epoch: 42.
+Epoch 57: early stopping
+
+Epoch 28: ReduceLROnPlateau reducing learning rate to 0.0005000000237487257.
+
+Epoch 46: ReduceLROnPlateau reducing learning rate to 0.0002500000118743628.
+
+Epoch 63: ReduceLROnPlateau reducing learning rate to 0.0001250000059371814.
+
+Epoch 70: ReduceLROnPlateau reducing learning rate to 6.25000029685907e-05.
+Restoring model weights from the end of the best epoch: 56.
+Epoch 71: early stopping
+
+Epoch 34: ReduceLROnPlateau reducing learning rate to 0.0005000000237487257.
+
+Epoch 41: ReduceLROnPlateau reducing learning rate to 0.0002500000118743628.
+Restoring model weights from the end of the best epoch: 27.
+Epoch 42: early stopping
+fold0_inner3 seed 7: saved, 654s
+
+Epoch 18: ReduceLROnPlateau reducing learning rate to 0.0005000000237487257.
+
+Epoch 50: ReduceLROnPlateau reducing learning rate to 0.0002500000118743628.
+
+Epoch 57: ReduceLROnPlateau reducing learning rate to 0.0001250000059371814.
+Restoring model weights from the end of the best epoch: 43.
+Epoch 58: early stopping
+
+Epoch 16: ReduceLROnPlateau reducing learning rate to 0.0005000000237487257.
+
+Epoch 23: ReduceLROnPlateau reducing learning rate to 0.0002500000118743628.
+
+Epoch 35: ReduceLROnPlateau reducing learning rate to 0.0001250000059371814.
+
+Epoch 42: ReduceLROnPlateau reducing learning rate to 6.25000029685907e-05.
+Restoring model weights from the end of the best epoch: 28.
+Epoch 43: early stopping
+
+Epoch 35: ReduceLROnPlateau reducing learning rate to 0.0005000000237487257.
+
+Epoch 51: ReduceLROnPlateau reducing learning rate to 0.0002500000118743628.
+
+Epoch 58: ReduceLROnPlateau reducing learning rate to 0.0001250000059371814.
+Restoring model weights from the end of the best epoch: 44.
+Epoch 59: early stopping
+fold0_inner3 seed 2026: saved, 479s
