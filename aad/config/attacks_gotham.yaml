@@ -1,0 +1,32 @@
+# ART attacks on the Gotham view models (scripts/30_gotham_art_views.py, 31_gotham_art_rung45.py).
+#
+# Every attack here is FEATURE-SPACE: it edits a view's model input directly, each feature on
+# its own, with nothing checking that a real flow could produce the result. View B adds a
+# 'projected' reading that rounds back to valid packet tokens, which makes each token valid but
+# not the flow as a whole. Realizable attacks (packets changed, features re-extracted) are
+# START-HERE section 5.2, not this file.
+#
+# The attack settings are those of config/attacks.yaml (the CICIoT2023 phase 3), so the two
+# datasets are attacked at the same budget. eps is a fraction of each feature's [0,1] range.
+
+batch_size: 1024
+chunk: 50000            # rows handed to one ART generate() call (bounds the per-sample mask's memory)
+
+attacks:
+  fgsm:     {eps: 0.1}
+  bim:      {eps: 0.1, eps_step: 0.01, max_iter: 10}
+  pgd:      {eps: 0.1, eps_step: 0.01, max_iter: 40, num_random_init: 0}
+  deepfool: {max_iter: 50, epsilon: 1.0e-6, nb_grads: 2}
+
+views:
+  a:                    # LightGBM, attacked by transfer from an MLP surrogate
+    attacks: [fgsm, bim, pgd, deepfool]
+    eps: [0.1]
+  b:                    # Transformer on (32, 9) tokens; rounding to valid tokens undoes any
+    attacks: [fgsm, bim, pgd, deepfool]   # change to a 0/1 channel below eps 0.5, hence the sweep
+    eps: [0.1, 0.3, 0.5, 1.0]
+  c:                    # GNN on the window graph; no DeepFool (ART cannot wrap a graph model)
+    attacks: [fgsm, bim, pgd]
+    eps: [0.1]
+
+out_dir: artifacts/adversarial_gotham
