@@ -1,0 +1,12 @@
+fold 0 seed 42: surrogate exists
+fold 0 seed    7: surrogate 11 epochs, agrees with LightGBM on 99.96% of the fold's attack rows, 85s
+fold 0 seed 2026: surrogate 11 epochs, agrees with LightGBM on 99.96% of the fold's attack rows, 88s
+fold 1 seed   42: surrogate 12 epochs, agrees with LightGBM on 100.00% of the fold's attack rows, 101s
+fold 1 seed    7: surrogate 12 epochs, agrees with LightGBM on 99.99% of the fold's attack rows, 100s
+fold 1 seed 2026: surrogate 14 epochs, agrees with LightGBM on 99.99% of the fold's attack rows, 106s
+fold 2 seed   42: surrogate 12 epochs, agrees with LightGBM on 100.00% of the fold's attack rows, 106s
+fold 2 seed    7: surrogate 11 epochs, agrees with LightGBM on 100.00% of the fold's attack rows, 94s
+fold 2 seed 2026: surrogate 11 epochs, agrees with LightGBM on 100.00% of the fold's attack rows, 94s
+fold 3 seed   42: surrogate 18 epochs, agrees with LightGBM on 99.99% of the fold's attack rows, 107s
+fold 3 seed    7: surrogate 19 epochs, agrees with LightGBM on 99.98% of the fold's attack rows, 112s
+fold 3 seed 2026: surrogate 23 epochs, agrees with LightGBM on 99.97% of the fold's attack rows, 125s
