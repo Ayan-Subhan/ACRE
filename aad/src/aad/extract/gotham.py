@@ -283,6 +283,142 @@ def load_label_index(csv_path: str, chunksize: int = 2_000_000) -> LabelIndex:
     return LabelIndex(ts[order], kh[order], lb[order], names)
 
 
+# --------------------------------------------------------------------------- packets
+
+# One row per frame of a capture, in file order. ``ip`` is 0 for a frame that is not
+# IPv4 (it still counts, and moves the expiry clock). ``length`` is ip.len, the size
+# every view reads; ``payload`` is the transport payload in bytes (TCP or UDP data,
+# following one level of tunnelling as transport_ports does; for other protocols the
+# IP payload), which a padding attack needs and no view reads.
+PACKET_FIELDS = ("ip", "us", "src", "dst", "sport", "dport", "proto", "length", "flags",
+                 "payload", "label_id", "tier")
+PACKET_DTYPES = {"ip": "int8", "us": "int64", "src": "int64", "dst": "int64",
+                 "sport": "int32", "dport": "int32", "proto": "int16", "length": "int32",
+                 "flags": "int16", "payload": "int32", "label_id": "int16", "tier": "int8"}
+
+
+def _payload_length(ip) -> int:
+    layer = ip.data
+    if isinstance(layer, dpkt.gre.GRE):
+        inner = layer.data
+        if isinstance(inner, (bytes, bytearray)):
+            try:
+                inner = dpkt.ethernet.Ethernet(inner)
+            except Exception:
+                inner = None
+        if isinstance(inner, dpkt.ethernet.Ethernet):
+            inner = inner.data
+        layer = inner.data if isinstance(inner, dpkt.ip.IP) else None
+    elif isinstance(layer, dpkt.ip.IP):
+        layer = layer.data
+    if isinstance(layer, (dpkt.tcp.TCP, dpkt.udp.UDP)):
+        return len(layer.data)
+    return max(int(ip.len) - 4 * int(ip.hl), 0)
+
+
+def iter_packets(handle):
+    """Yield, per frame of a pcap or pcapng file object, None for a frame that is not
+    IPv4, else (us, src, dst, sport, dport, proto, ip.len, tcp flags, payload)."""
+    try:
+        reader = dpkt.pcap.Reader(handle)
+    except ValueError:
+        handle.seek(0)
+        reader = dpkt.pcapng.Reader(handle)
+    for timestamp, buf in reader:
+        try:
+            eth = dpkt.ethernet.Ethernet(buf)
+        except Exception:
+            yield None
+            continue
+        ip = eth.data
+        if not isinstance(ip, dpkt.ip.IP):
+            yield None
+            continue
+        sport, dport, flags = transport_ports(ip)
+        yield (int(round(timestamp * 1_000_000)), ipv4_to_int(ip.src), ipv4_to_int(ip.dst),
+               sport, dport, ip.p, ip.len, flags, _payload_length(ip))
+
+
+def parse_capture(handle, labels: "LabelIndex | None", chunk: int = 1_000_000) -> dict:
+    """A capture as a packet table (``PACKET_FIELDS``, numpy arrays), labelled exactly
+    as ``DeviceExtractor.consume`` labels it. ``consume_packets`` on the result
+    reproduces ``consume`` on the file."""
+    parts = {k: [] for k in PACKET_FIELDS}
+    rows: list[tuple] = []
+
+    def flush():
+        if rows:
+            cols = list(zip(*rows))
+            for k, c in zip(PACKET_FIELDS, cols):
+                parts[k].append(np.asarray(c, dtype=PACKET_DTYPES[k]))
+            rows.clear()
+
+    for pkt in iter_packets(handle):
+        if pkt is None:
+            rows.append((0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0))
+        else:
+            us, src, dst, sport, dport, proto, length, flags, payload = pkt
+            label_id, tier = (-1, 0)
+            if labels is not None:
+                label_id, tier = labels.lookup(us, mix_key(src, dst, sport, dport))
+            rows.append((1, us, src, dst, sport, dport, proto, length, flags, payload,
+                         label_id, tier))
+        if len(rows) >= chunk:
+            flush()
+    flush()
+    return {k: (np.concatenate(v) if v else np.empty(0, dtype=PACKET_DTYPES[k]))
+            for k, v in parts.items()}
+
+
+# --------------------------------------------------------------------------- the zip
+
+class DatasetZip:
+    """The released dataset read in place from GothamDataset2025.zip, so it never has to
+    be unzipped: ``list_devices`` and ``label_csv`` mirror the on-disk layout (raw/ and
+    processed/ under one root folder) and ``open`` is an opener for ``consume``."""
+
+    def __init__(self, path: str):
+        import zipfile
+        self.path = path
+        self.zf = zipfile.ZipFile(path)
+        names = self.zf.namelist()
+        raw = [n for n in names if "/raw/" in "/" + n and n.endswith(".pcap")]
+        if not raw:
+            raise ValueError(f"no raw/**.pcap member in {path}")
+        self.prefix = ("/" + raw[0]).split("/raw/")[0].lstrip("/")
+        self.members = set(names)
+
+    def _join(self, *parts: str) -> str:
+        return "/".join(p for p in (self.prefix, *parts) if p)
+
+    def list_devices(self) -> dict[str, list[tuple[str, str]]]:
+        found: dict[str, list[tuple[str, str]]] = {}
+        for name in self.members:
+            if not name.endswith(".pcap") or not ("/" + name).count("/raw/"):
+                continue
+            parts = name.split("/")
+            scenario = parts[-2]
+            device = parts[-1].split("_")[0]
+            found.setdefault(device, []).append((scenario, name))
+        for device in found:
+            found[device].sort()
+        return found
+
+    def label_csv(self, device: str) -> str | None:
+        name = self._join("processed", f"{device}.csv")
+        return name if name in self.members else None
+
+    def open(self, member: str):
+        return self.zf.open(member)
+
+    def load_labels(self, device: str) -> "LabelIndex | None":
+        name = self.label_csv(device)
+        if name is None:
+            return None
+        with self.open(name) as handle:
+            return load_label_index(handle)
+
+
 # --------------------------------------------------------------------------- views
 
 
@@ -397,158 +533,177 @@ class DeviceExtractor:
             self._emit(key, self.open_flows.pop(key))
 
     # -- the packet loop ----------------------------------------------------
+    #
+    # Reading a capture (``consume``) and updating the views from one packet (``_step``)
+    # are kept apart, so the same update can also be driven from a packet table
+    # (``consume_packets``). That is how a realizable attack re-extracts a capture after
+    # changing the attacker's own packets (src/aad/attacks/realizable/gotham_packets.py):
+    # the views are then computed by exactly the code that computed them from the PCAP.
 
-    def consume(self, path: str, scenario: str) -> None:
+    def _begin(self, scenario: str) -> None:
         self.scenario = scenario
-        counts = self.counts
-        hosts = self.hosts
-        flows = self.open_flows
+        self._since_expiry = 0
+
+    def _non_ip(self) -> None:
+        """A frame that is not IPv4: counted, and it moves the expiry clock, nothing else."""
+        self.counts["packets"] += 1
+        self.counts["non_ip"] += 1
+        self._since_expiry += 1
+
+    def consume(self, path: str, scenario: str, opener=None) -> None:
+        """Read one capture. ``opener(path)`` returns a binary file object (for a capture
+        inside the dataset zip); by default the path is opened from disk."""
+        self._begin(scenario)
         labels = self.labels
-        benign_id = labels.benign_id if labels else -1
-        since_expiry = 0
-
-        with open(path, "rb") as handle:
-            try:
-                reader = dpkt.pcap.Reader(handle)
-            except ValueError:
-                handle.seek(0)
-                reader = dpkt.pcapng.Reader(handle)
-
-            for timestamp, buf in reader:
-                counts["packets"] += 1
-                since_expiry += 1
-                try:
-                    eth = dpkt.ethernet.Ethernet(buf)
-                except Exception:
-                    counts["non_ip"] += 1
+        step = self._step
+        with (opener(path) if opener else open(path, "rb")) as handle:
+            for pkt in iter_packets(handle):
+                if pkt is None:
+                    self._non_ip()
                     continue
-                ip = eth.data
-                if not isinstance(ip, dpkt.ip.IP):
-                    counts["non_ip"] += 1
-                    continue
-
-                us = int(round(timestamp * 1_000_000))
-                src = ipv4_to_int(ip.src)
-                dst = ipv4_to_int(ip.dst)
-                proto = ip.p
-                length = ip.len
-                sport, dport, flags = transport_ports(ip)
-
-                # label this packet
+                us, src, dst, sport, dport, proto, length, flags, _payload = pkt
                 label_id, tier = (-1, 0)
                 if labels is not None:
                     label_id, tier = labels.lookup(us, mix_key(src, dst, sport, dport))
-                if tier == 1:
-                    counts["tier1"] += 1
-                elif tier == 2:
-                    counts["tier2"] += 1
-                else:
-                    counts["unlabelled"] += 1
-
-                # view C: per (host, window). Created first, so a flow opening on the
-                # window's very first packet is still counted.
-                window = int(us // 1_000_000 // WINDOW_SECONDS)
-                hkey = (src, window)
-                host = hosts.get(hkey)
-                if host is None:
-                    host = hosts[hkey] = HostWindow(scenario=scenario)
-
-                # view A and B. The key is order independent so both directions land on
-                # one flow, but "forward" means the direction of the FIRST packet, so
-                # pkts_fwd and bytes_fwd describe the initiator rather than whichever
-                # address happens to sort lower.
-                key = (((src, dst, sport, dport, proto)) if (src, sport) <= (dst, dport)
-                       else ((dst, src, dport, sport, proto)))
-                state = flows.get(key)
-                if state is None:
-                    state = flows[key] = [us, us, 0, 0, 0, 0, 1 << 30, 0, 0.0, 0.0,
-                                          0, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0.0,
-                                          [], label_id, tier, src, sport, dst, dport,
-                                          window, 0, 0, [], self._uid]
-                    self._uid += 1
-                    forward = True
-                    host.flows_started += 1
-                    if len(host.starts) < MAX_FLOW_STARTS:
-                        host.starts.append(us)
-                else:
-                    # the flow is entering a later window: record it as it stood at the
-                    # end of the last one, before this packet changes anything
-                    if window > state[28]:
-                        self._snapshot(state)
-                        state[28], state[29], state[30] = window, 0, 0
-                    forward = (src == state[24] and sport == state[25])
-                    gap = (us - state[1]) / 1e6
-                    state[16] += 1
-                    state[17] += gap
-                    state[18] += gap * gap
-                    if state[16] == 1 or gap < state[19]:
-                        state[19] = gap
-                    if gap > state[20]:
-                        state[20] = gap
-                    # A flow takes an attack label over a benign one. Keeping only the
-                    # first packet's label would mark a flow benign whenever the attack
-                    # starts a moment after the connection opens.
-                    if tier and (state[23] == 0
-                                 or (state[22] == benign_id and label_id != benign_id)):
-                        state[22], state[23] = label_id, tier
-
-                state[1] = us
-                if forward:
-                    state[2] += 1
-                    state[4] += length
-                    state[29] += 1
-                else:
-                    state[3] += 1
-                    state[5] += length
-                    state[30] += 1
-                if length < state[6]:
-                    state[6] = length
-                if length > state[7]:
-                    state[7] = length
-                state[8] += length
-                state[9] += length * length
-                if flags & dpkt.tcp.TH_SYN:
-                    state[10] += 1
-                if flags & dpkt.tcp.TH_ACK:
-                    state[11] += 1
-                if flags & dpkt.tcp.TH_FIN:
-                    state[12] += 1
-                if flags & dpkt.tcp.TH_RST:
-                    state[13] += 1
-                if flags & dpkt.tcp.TH_PUSH:
-                    state[14] += 1
-                if flags & dpkt.tcp.TH_URG:
-                    state[15] += 1
-                if len(state[21]) < SEQ_LEN:
-                    state[21].append((1 if forward else 0, size_bin(length), flags))
-                    state[31].append(state[28])
-
-                host.pkts_out += 1
-                host.bytes_out += length
-                if flags & dpkt.tcp.TH_SYN and not flags & dpkt.tcp.TH_ACK:
-                    host.syn_out += 1
-                host.dsts.add(dst)
-                host.dports.add(dport)
-                if host.last_us:
-                    ipt = (us - host.last_us) / 1e6
-                    host.ipt_n += 1
-                    host.ipt_sum += ipt
-                    host.ipt_sq += ipt * ipt
-                host.last_us = us
-                # View C's label. The whole distribution is kept rather than one winner,
-                # because 60 seconds of a busy host can hold a few attack packets among
-                # thousands of benign ones, and only the training script can say where
-                # that line falls. hosts_frame emits the counts and a default verdict.
-                if tier:
-                    host.labels[label_id] = host.labels.get(label_id, 0) + 1
-                    if host.tier == 0 or tier < host.tier:
-                        host.tier = tier
-
-                if since_expiry >= EXPIRY_EVERY:
-                    self._expire(us)
-                    since_expiry = 0
-
+                step(us, src, dst, sport, dport, proto, length, flags, label_id, tier)
         self._expire(0, force=True)
+
+    def consume_packets(self, table: dict, scenario: str) -> None:
+        """Drive the update from a packet table holding ``PACKET_FIELDS`` (see
+        ``parse_capture``), in table order. Rows with ``ip == 0`` stand for non-IP frames.
+        Labels are taken from the table, so a changed packet keeps the label of the
+        packet it was made from."""
+        self._begin(scenario)
+        names = ("ip", "us", "src", "dst", "sport", "dport", "proto", "length", "flags",
+                 "label_id", "tier")
+        step, non_ip = self._step, self._non_ip
+        n = len(table["us"])
+        for a in range(0, n, 1_000_000):           # Python ints a million rows at a time
+            cols = [np.asarray(table[k][a:a + 1_000_000]).tolist() for k in names]
+            for ip, us, src, dst, sport, dport, proto, length, flags, label_id, tier in zip(*cols):
+                if not ip:
+                    non_ip()
+                    continue
+                step(us, src, dst, sport, dport, proto, length, flags, label_id, tier)
+        self._expire(0, force=True)
+
+    def _step(self, us: int, src: int, dst: int, sport: int, dport: int, proto: int,
+              length: int, flags: int, label_id: int, tier: int) -> None:
+        """Update every view with one IPv4 packet."""
+        counts = self.counts
+        counts["packets"] += 1
+        self._since_expiry += 1
+        if tier == 1:
+            counts["tier1"] += 1
+        elif tier == 2:
+            counts["tier2"] += 1
+        else:
+            counts["unlabelled"] += 1
+        benign_id = self.labels.benign_id if self.labels else -1
+        flows = self.open_flows
+
+        # view C: per (host, window). Created first, so a flow opening on the
+        # window's very first packet is still counted.
+        window = int(us // 1_000_000 // WINDOW_SECONDS)
+        hkey = (src, window)
+        host = self.hosts.get(hkey)
+        if host is None:
+            host = self.hosts[hkey] = HostWindow(scenario=self.scenario)
+
+        # view A and B. The key is order independent so both directions land on
+        # one flow, but "forward" means the direction of the FIRST packet, so
+        # pkts_fwd and bytes_fwd describe the initiator rather than whichever
+        # address happens to sort lower.
+        key = (((src, dst, sport, dport, proto)) if (src, sport) <= (dst, dport)
+               else ((dst, src, dport, sport, proto)))
+        state = flows.get(key)
+        if state is None:
+            state = flows[key] = [us, us, 0, 0, 0, 0, 1 << 30, 0, 0.0, 0.0,
+                                  0, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0.0,
+                                  [], label_id, tier, src, sport, dst, dport,
+                                  window, 0, 0, [], self._uid]
+            self._uid += 1
+            forward = True
+            host.flows_started += 1
+            if len(host.starts) < MAX_FLOW_STARTS:
+                host.starts.append(us)
+        else:
+            # the flow is entering a later window: record it as it stood at the
+            # end of the last one, before this packet changes anything
+            if window > state[28]:
+                self._snapshot(state)
+                state[28], state[29], state[30] = window, 0, 0
+            forward = (src == state[24] and sport == state[25])
+            gap = (us - state[1]) / 1e6
+            state[16] += 1
+            state[17] += gap
+            state[18] += gap * gap
+            if state[16] == 1 or gap < state[19]:
+                state[19] = gap
+            if gap > state[20]:
+                state[20] = gap
+            # A flow takes an attack label over a benign one. Keeping only the
+            # first packet's label would mark a flow benign whenever the attack
+            # starts a moment after the connection opens.
+            if tier and (state[23] == 0
+                         or (state[22] == benign_id and label_id != benign_id)):
+                state[22], state[23] = label_id, tier
+
+        state[1] = us
+        if forward:
+            state[2] += 1
+            state[4] += length
+            state[29] += 1
+        else:
+            state[3] += 1
+            state[5] += length
+            state[30] += 1
+        if length < state[6]:
+            state[6] = length
+        if length > state[7]:
+            state[7] = length
+        state[8] += length
+        state[9] += length * length
+        if flags & dpkt.tcp.TH_SYN:
+            state[10] += 1
+        if flags & dpkt.tcp.TH_ACK:
+            state[11] += 1
+        if flags & dpkt.tcp.TH_FIN:
+            state[12] += 1
+        if flags & dpkt.tcp.TH_RST:
+            state[13] += 1
+        if flags & dpkt.tcp.TH_PUSH:
+            state[14] += 1
+        if flags & dpkt.tcp.TH_URG:
+            state[15] += 1
+        if len(state[21]) < SEQ_LEN:
+            state[21].append((1 if forward else 0, size_bin(length), flags))
+            state[31].append(state[28])
+
+        host.pkts_out += 1
+        host.bytes_out += length
+        if flags & dpkt.tcp.TH_SYN and not flags & dpkt.tcp.TH_ACK:
+            host.syn_out += 1
+        host.dsts.add(dst)
+        host.dports.add(dport)
+        if host.last_us:
+            ipt = (us - host.last_us) / 1e6
+            host.ipt_n += 1
+            host.ipt_sum += ipt
+            host.ipt_sq += ipt * ipt
+        host.last_us = us
+        # View C's label. The whole distribution is kept rather than one winner,
+        # because 60 seconds of a busy host can hold a few attack packets among
+        # thousands of benign ones, and only the training script can say where
+        # that line falls. hosts_frame emits the counts and a default verdict.
+        if tier:
+            host.labels[label_id] = host.labels.get(label_id, 0) + 1
+            if host.tier == 0 or tier < host.tier:
+                host.tier = tier
+
+        if self._since_expiry >= EXPIRY_EVERY:
+            self._expire(us)
+            self._since_expiry = 0
 
     # -- output -------------------------------------------------------------
 
@@ -797,14 +952,31 @@ def list_devices(root: str) -> dict[str, list[tuple[str, str]]]:
 
 def extract_device(root: str, device: str, captures: list[tuple[str, str]],
                    out_dir: str) -> dict:
+    """Extract one device. ``root`` is the unzipped dataset folder, or the path of
+    GothamDataset2025.zip itself, read in place (``captures`` then names zip members,
+    as ``DatasetZip.list_devices`` gives them)."""
     started = time.perf_counter()
-    csv_path = os.path.join(root, "processed", f"{device}.csv")
-    labels = load_label_index(csv_path) if os.path.exists(csv_path) else None
+    opener = None
+    if root.lower().endswith(".zip"):
+        ds = DatasetZip(root)
+        labels, opener = ds.load_labels(device), ds.open
+    else:
+        csv_path = os.path.join(root, "processed", f"{device}.csv")
+        labels = load_label_index(csv_path) if os.path.exists(csv_path) else None
 
     extractor = DeviceExtractor(device, labels)
     for scenario, path in captures:
-        extractor.consume(path, scenario)
+        extractor.consume(path, scenario, opener=opener)
+    stats = write_views(extractor, device, out_dir)
+    # the column order of extract_summary.csv
+    return {"device": device, "captures": len(captures),
+            "csv_rows": labels.rows if labels else 0,
+            **{k: v for k, v in stats.items() if k != "device"},
+            "seconds": time.perf_counter() - started}
 
+
+def write_views(extractor: DeviceExtractor, device: str, out_dir: str) -> dict:
+    """Write one device's four view files under out_dir and return its counts."""
     for sub in ("flows", "hosts", "seqs", "snaps"):
         os.makedirs(os.path.join(out_dir, sub), exist_ok=True)
 
@@ -822,8 +994,6 @@ def extract_device(root: str, device: str, captures: list[tuple[str, str]],
     considered = counts["tier1"] + counts["tier2"] + counts["unlabelled"]
     return {
         "device": device,
-        "captures": len(captures),
-        "csv_rows": labels.rows if labels else 0,
         "packets": counts["packets"],
         "non_ip": counts["non_ip"],
         "flows": len(flows),
@@ -833,5 +1003,4 @@ def extract_device(root: str, device: str, captures: list[tuple[str, str]],
         "tier1_pct": 100.0 * counts["tier1"] / considered if considered else 0.0,
         "tier2_pct": 100.0 * counts["tier2"] / considered if considered else 0.0,
         "unlabelled_pct": 100.0 * counts["unlabelled"] / considered if considered else 0.0,
-        "seconds": time.perf_counter() - started,
     }
