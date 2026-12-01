@@ -1,6 +1,6 @@
 # ACRE on Gotham: progress from dataset selection to the ladder
 
-Last updated Nov 16, 2026. This is the short record of what was done, in order, what each step
+Last updated Nov 19, 2026. This is the short record of what was done, in order, what each step
 changed, and what is still open. The full reasoning and every table are in
 [`gotham-implementation-plan.md`](gotham-implementation-plan.md); section numbers below point there.
 
@@ -18,9 +18,10 @@ changed, and what is still open. The full reasoning and every table are in
 | 8. Rung 4, conformal fusion | Done | 99.49% with no attack data in the rule, the 1% budget held on unseen devices, and a faked cheap view is labeled suspected evasion 91% of the time |
 | 9. Rung 5, learned rule on p-values | Done | Does not beat rung 4: 98.91% against 99.49%, and on faked-view patterns it was not trained on recall falls to 48% to 65% where rung 4 holds 86% to 98% |
 | 10. The first plan's view models | Done | LightGBM, a Transformer, and a GNN do not beat the stand-ins: rung 4 falls from 99.49% to 98.14%, and the GNN breaks the 1% budget (3.22%) by learning how many capture points saw a host. Rung 4 still holds held-out evasion patterns far better than rung 5 |
-| 11. Realizable attacks, cost of evasion | Not started | Needs the attack generator ported to Gotham |
+| 11. ART attacks on rungs 4 and 5 | Done, feature-space | Under PGD at eps 0.1 on every view, rung 4 keeps 91.8% and rung 5 94.5%; once view B is evaded harder (eps 0.5) rung 4 keeps 80.9% and rung 5 63.2%. Attacks on view A trigger rung 4's 'suspected evasion' on 44% of attack windows |
+| 12. Realizable attacks, cost of evasion | Not started | Needs the attack generator ported to Gotham |
 
-Everything from stage 2 onward regenerates from `scripts/10` to `scripts/29`. Nothing is committed
+Everything from stage 2 onward regenerates from `scripts/10` to `scripts/31`. Nothing is committed
 yet on the branch `gotham-multiview`.
 
 ## 1. Dataset selection
@@ -561,7 +562,69 @@ so the model is the only change, and the ladder was rerun with one model swapped
   many captures as a test fold has, or node inputs that do not count capture points.
 - **The Transformer's false alarms are uneven by fold**, 0.88% to 4.74% on its own.
 
-## 11. Open issues, in one place
+## 11. ART attacks on rungs 4 and 5 (§10.10)
+
+**What was asked.** On Nov 17 the project owner asked for rungs 4 and 5 to be tested against
+adversarial examples made with ART, in place of the substitution probe. Three choices were made on
+Nov 19:
+- attack only, with nothing adversarially trained;
+- view A's LightGBM attacked by transfer from an MLP surrogate;
+- rung 5's held-out split kept. Rung 5 was trained on A or C faked alone; B, AB, AC, BC and ABC are
+  held out.
+
+**What was done.** `scripts/30_gotham_art_views.py` attacks each of the first plan's saved view
+models once per run, with FGSM, BIM, PGD, and DeepFool at CICIoT2023's settings (eps 0.1).
+
+- **View B** is also swept over eps 0.3, 0.5 and 1.0, and is read two ways: as attacked, and
+  rounded back to valid packet tokens.
+- **View C's GNN** needed its own attack code, because ART cannot wrap a whole-graph model. It has
+  no DeepFool.
+- **Scoring.** `scripts/31_gotham_art_rung45.py` combines the per-view results into every
+  attacked-view pattern and scores them with rungs 3, 4 and 5. It first checks that, with no
+  attack, all 12 runs reproduce the stored rung 3 to 5 results exactly.
+
+**Every result here is feature-space.** The attacks edit model inputs directly and do not adapt to
+the fusion rule, so they do not show what a packet-level attacker could do.
+
+**Results.** Pooled recall on attack windows, PGD, eps 0.1 on every view. The worst fold is in
+brackets:
+
+| Attacked | Rung 5 trained on it? | Rung 4 | Rung 5 | Probe, rung 4 / rung 5 |
+| --- | --- | ---: | ---: | ---: |
+| none | | 99.51% (98.00%) | 98.80% (95.12%) | |
+| A | yes | 99.49% (97.93%) | 98.70% (95.12%) | 99.48% / 98.30% |
+| B | held out | 98.10% (96.06%) | 97.51% (89.92%) | 96.50% / 77.81% |
+| AB | held out | 96.23% (90.05%) | 97.39% (89.86%) | 90.16% / 32.72% |
+| BC | held out | 95.81% (92.82%) | 95.96% (89.86%) | 92.35% / 43.09% |
+| ABC | held out | 91.80% (85.01%) | 94.45% (89.78%) | |
+| ABC, B at eps 0.5 | held out | 80.89% | 63.23% | |
+
+**What it changed.**
+- **The view models can be evaded on their own.** Under PGD:
+  - LightGBM falls from 99.98% to 56% by transfer (18% under DeepFool), ranging from 13% to 93%
+    across runs.
+  - The GNN falls from 86.5% to 56%.
+  - The Transformer barely moves at eps 0.1 (92.5%) but falls to 25% at eps 0.5.
+- **At eps 0.1 the probe was too pessimistic about rung 5.** A partly evaded view still looks like
+  the patterns rung 5 trained on, and rung 5 ties or beats rung 4 on every held-out pattern.
+- **Once view B is really evaded, rung 4 wins again, by a wide margin.**
+  - From eps 0.3, B alone takes rung 5 to 76% to 87% while rung 4 holds about 97%.
+  - Under ABC, rung 4 leads by 5 to 18 points.
+  - Rung 4 is the stable rule across budgets, as the probe said; the probe overstated how soon
+    rung 5 breaks.
+- **Rung 4's third outcome works on real adversarial examples.** "Suspected evasion" covers 43.5% of
+  attack windows under PGD on view A and 72.7% under DeepFool, against 4.2% clean.
+- **No attack raised false alarms.** The GNN's message passing moved benign neighbours toward
+  benign, if anything.
+- **C2 is the weak class.** Under ABC, rung 4 keeps 59% of C2 windows and rung 5 76%.
+
+**Issues.**
+- **Feature-space only.** Most of these edits could not come from real packets, and an attacker
+  who knew the fusion rule would aim at it.
+- **View A's numbers depend on transfer**, which varies sevenfold between runs.
+- **The stand-in models were not attacked**, since only the first plan's models were saved.
+
+## 12. Open issues, in one place
 
 | Issue | Effect | What to do |
 | --- | --- | --- |
@@ -580,22 +643,23 @@ so the model is the only change, and the ladder was rerun with one model swapped
 | 47 windows of one device may carry a borrowed label | Small label noise in Recon | Flag them or drop them |
 | Flow idle timeout applies only every 500,000 packets | A flow is one five-tuple per capture on most devices | Document, or make the timeout strict and re-extract |
 | A learned fusion rule generalizes only to the evasion patterns it trained on | Rung 5 loses to the fixed rule of rung 4, badly on unseen patterns | Decide whether the fixed rule becomes the design's fusion; if a learned rule is kept, train it on realizable attacks |
-| No realizable adversarial examples for Gotham yet | Every robustness figure is an upper-bound probe, and the cost-of-evasion metric is blocked | Port the M4 realizable-attack generator |
+| No realizable adversarial examples for Gotham yet | The probe and the feature-space ART attacks (§11) bound what an attacker could do; neither shows what one sending real packets can do, and the cost-of-evasion metric is blocked | Port the M4 realizable-attack generator |
+| Rung 4 against rung 5 depends on the attack's strength | Under weak feature-space attacks rung 5 ties or beats rung 4 on held-out patterns; under stronger ones rung 4 leads by up to 18 points (§11) | Settle with realizable attacks, and with attacks adaptive to the fusion rule |
 | The first plan's view models are weaker than the stand-ins | Rung 4 falls from 99.49% to 98.14% with LightGBM, a Transformer, and a GNN; the Transformer doubles view B's false alarms | Report both sets; decide which models the design keeps. Tuning was not tried |
 | The GNN on view C reads how many capture points saw a host | Test graphs are sparser than training graphs, so benign test windows look isolated, view C reaches 4% false alarms, and rung 4 misses its 1% budget (3.22%) | Build training graphs from as many captures as a test fold has, or drop the cross-capture edges (1.52% at rung 4) |
 | One dataset so far | Nothing is cross-dataset | IoT-23 and CICIoT2023 through the same extractor (§7) |
 | Nothing is committed | Work exists only in the working tree | Commit the branch |
 
-## 12. What comes next
+## 13. What comes next
 
 1. Port the M4 attack generator to Gotham, so the ladder can be compared under attack and the
    cost-of-evasion metric can be measured. BruteForce is the class to lead with.
-2. Rerun rungs 4 and 5 against those realizable attacks, which is the test that decides between the fixed and the learned rule.
+2. Rerun rungs 4 and 5 against those realizable attacks, which is the test that decides between the fixed and the learned rule. The feature-space ART run (§11) is in place to compare against, and `scripts/31` scores any new set of attacked view outputs the same way.
 3. Decide which view models the design keeps, now that the first plan's models have been run
    against the stand-ins (§10), and whether the GNN's graph is rebuilt to match test-fold density.
 4. The other two datasets through the same extractor, which is also the only way to test an attacker the models have not seen.
 
-## 13. Showing it
+## 14. Showing it
 
 | To show | Open or run |
 | --- | --- |
@@ -609,5 +673,6 @@ so the model is the only change, and the ladder was rerun with one model swapped
 | Rung 4 | `artifacts\reports\gotham_rung4.md` |
 | Rung 5 | `artifacts\reports\gotham_rung5.md` |
 | The first plan's view models | `artifacts\reports\gotham_rung3_firstplan.md`, and the first table of `gotham_rung4.md` and `gotham_rung5.md` |
+| ART attacks on rungs 4 and 5 | `artifacts\reports\gotham_art_rung45.md` |
 | A guided path with code and result citations | [`gotham-walkthrough.md`](gotham-walkthrough.md) |
 | Every measured claim, re-derived independently | `scripts\19_gotham_independent_verification.py` |

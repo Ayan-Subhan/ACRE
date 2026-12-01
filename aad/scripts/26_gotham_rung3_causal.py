@@ -57,8 +57,84 @@ BUDGET = f25.BUDGET
 
 
 # --------------------------------------------------------------------------- prep
-def prep() -> None:
-    os.makedirs(FV, exist_ok=True)
+def read_device(dev: str, out: str = None):
+    """One device's extracted flows, snapshots and sequences, as prep reads them."""
+    out = out or OUT
+    f = pd.read_parquet(os.path.join(out, "flows", dev + ".parquet"),
+                        columns=["flow_id", "scenario", "proto", "meta_src", "meta_dst",
+                                 "window", "last_window", "last_fwd", "last_bwd",
+                                 "label"] + FEATS)
+    s = pd.read_parquet(os.path.join(out, "snaps", dev + ".parquet"))
+    with np.load(os.path.join(out, "seqs", dev + ".npz")) as z:
+        seqz = {k: z[k] for k in ("flow_id", "tokens", "token_window")}
+    return f, s, seqz
+
+
+def device_rows(dev, f, s, seqz, wd, fold_id, cut):
+    """The causal rows of one device: each flow as it stood at the end of every window it
+    carried a packet in. ``wd`` holds the device's windows (meta_host, window, row), ``cut``
+    maps (device, scenario) to its validation cut. Indices in pair_row and row_seq are
+    local to the device; prep offsets them."""
+    snap_cols = ["flow_id", "window", "fwd_in_window", "bwd_in_window", "label"] + FEATS
+    # a device with no flow crossing a window boundary has an empty file, and files
+    # written before the extractor fixed its empty schema lack the joined columns
+    s = s[snap_cols] if len(s) else pd.DataFrame({c: [] for c in snap_cols})
+    # one table of causal rows: intermediate snapshots, then each flow's final record
+    fin = pd.DataFrame({"flow_id": f["flow_id"], "window": f["last_window"],
+                        "fwd": f["last_fwd"], "bwd": f["last_bwd"], "label": f["label"],
+                        **{c: f[c] for c in FEATS}})
+    mid = pd.DataFrame({"flow_id": s["flow_id"], "window": s["window"],
+                        "fwd": s["fwd_in_window"], "bwd": s["bwd_in_window"],
+                        "label": s["label"], **{c: s[c] for c in FEATS}})
+    R = pd.concat([mid, fin], ignore_index=True)
+    meta = f.set_index("flow_id")[["scenario", "proto", "meta_src", "meta_dst", "window"]]
+    R = R.join(meta.rename(columns={"window": "w0"}), on="flow_id")
+    n = len(R)
+
+    X = np.empty((n, len(FEATS) + len(f25.PROTOS)), dtype="float32")
+    X[:, :len(FEATS)] = R[FEATS].to_numpy("float32")
+    for j, code in enumerate(f25.PROTOS):
+        X[:, len(FEATS) + j] = R["proto"].to_numpy() == code
+    lab = R["label"].to_numpy()
+    c = np.array([cut.get((dev, sc), np.inf) for sc in R["scenario"].to_numpy()])
+    out = {"XA": X, "row_y": (lab != "Benign").astype("int8"),
+           "row_use": ~np.isin(lab, TRAIN_EXCLUDED), "row_ddos": lab == "DDoS",
+           "row_fold": np.full(n, fold_id, dtype="int8"),
+           "row_late": R["window"].to_numpy() > c,
+           "row_kind": np.r_[np.zeros(len(mid), "int8"), np.ones(len(fin), "int8")],
+           "n_mid": len(mid), "n_fin": len(fin)}
+
+    # credit each row to the hosts that sent a packet in that window
+    pr, pw = [], []
+    for host_col, active in (("meta_src", R["fwd"].to_numpy() > 0),
+                             ("meta_dst", R["bwd"].to_numpy() > 0)):
+        p = pd.DataFrame({"r": np.flatnonzero(active),
+                          "meta_host": R[host_col].to_numpy()[active],
+                          "window": R["window"].to_numpy()[active]})
+        p = p.merge(wd, on=["meta_host", "window"], how="inner")
+        pr.append(p["r"].to_numpy().astype("int32"))
+        pw.append(p["row"].to_numpy("int32"))
+    out["pair_row"], out["pair_win"] = pr, pw
+
+    # each row's sequence, cut to the tokens seen by the end of its window
+    ids, tok, tw = seqz["flow_id"], seqz["tokens"], seqz["token_window"]
+    spos = pd.Series(np.arange(len(ids)), index=ids)
+    si = spos.reindex(R["flow_id"].to_numpy()).to_numpy()
+    has = ~np.isnan(si)
+    rs = np.full(n, -1, dtype="int64")
+    rs[has] = si[has].astype("int64")
+    rc = np.zeros(n, dtype="uint8")
+    if has.any():
+        offs = tw[si[has].astype("int64")]                       # (k, 32)
+        lim = (R["window"].to_numpy() - R["w0"].to_numpy())[has][:, None]
+        rc[has] = ((offs >= 0) & (offs <= lim)).sum(axis=1).astype("uint8")
+    out["row_seq"], out["row_cut"], out["seq_tok"] = rs, rc, tok.astype("uint8")
+    return out
+
+
+def prep(fv: str = None) -> None:
+    fv = fv or FV
+    os.makedirs(fv, exist_ok=True)
     W = pd.read_parquet(os.path.join(OUT, "windows_rung1.parquet"),
                         columns=["device", "scenario", "meta_host", "window", "fold"])
     W["row"] = np.arange(len(W), dtype="int32")
@@ -66,91 +142,41 @@ def prep() -> None:
            for k, g in W.groupby(["device", "scenario"])}
     fold_of = W.drop_duplicates("device").set_index("device")["fold"].to_dict()
 
-    XA, y, use, ddos, fold, late, kind = [], [], [], [], [], [], []
-    pair_row, pair_win, row_seq, row_cut = [], [], [], []
-    seq_tok, seq_base = [], 0
-    rbase = 0
+    keys = ("XA", "row_y", "row_use", "row_ddos", "row_fold", "row_late", "row_kind")
+    parts = {k: [] for k in keys + ("pair_row", "pair_win", "row_seq", "row_cut", "seq_tok")}
+    seq_base, rbase = 0, 0
     stats = {"final": 0, "intermediate": 0}
     for path in sorted(glob.glob(os.path.join(OUT, "flows", "*.parquet"))):
         dev = os.path.basename(path)[:-8]
         if dev not in fold_of:
             continue
-        f = pd.read_parquet(path, columns=["flow_id", "scenario", "proto", "meta_src", "meta_dst",
-                                           "window", "last_window", "last_fwd", "last_bwd",
-                                           "label"] + FEATS)
-        snap_cols = ["flow_id", "window", "fwd_in_window", "bwd_in_window", "label"] + FEATS
-        s = pd.read_parquet(os.path.join(OUT, "snaps", dev + ".parquet"))
-        # a device with no flow crossing a window boundary has an empty file, and files
-        # written before the extractor fixed its empty schema lack the joined columns
-        s = s[snap_cols] if len(s) else pd.DataFrame({c: [] for c in snap_cols})
-        # one table of causal rows: intermediate snapshots, then each flow's final record
-        fin = pd.DataFrame({"flow_id": f["flow_id"], "window": f["last_window"],
-                            "fwd": f["last_fwd"], "bwd": f["last_bwd"], "label": f["label"],
-                            **{c: f[c] for c in FEATS}})
-        mid = pd.DataFrame({"flow_id": s["flow_id"], "window": s["window"],
-                            "fwd": s["fwd_in_window"], "bwd": s["bwd_in_window"],
-                            "label": s["label"], **{c: s[c] for c in FEATS}})
-        R = pd.concat([mid, fin], ignore_index=True)
-        stats["intermediate"] += len(mid)
-        stats["final"] += len(fin)
-        meta = f.set_index("flow_id")[["scenario", "proto", "meta_src", "meta_dst", "window"]]
-        R = R.join(meta.rename(columns={"window": "w0"}), on="flow_id")
-        n = len(R)
+        f, s, seqz = read_device(dev)
+        d = device_rows(dev, f, s, seqz, W[W["device"] == dev][["meta_host", "window", "row"]],
+                        fold_of[dev], cut)
+        stats["intermediate"] += d["n_mid"]
+        stats["final"] += d["n_fin"]
+        for k in keys:
+            parts[k].append(d[k])
+        for r, w in zip(d["pair_row"], d["pair_win"]):
+            parts["pair_row"].append(r + rbase)
+            parts["pair_win"].append(w)
+        rs = d["row_seq"].copy()
+        rs[rs >= 0] += seq_base
+        parts["row_seq"].append(rs)
+        parts["row_cut"].append(d["row_cut"])
+        parts["seq_tok"].append(d["seq_tok"])
+        seq_base += len(d["seq_tok"])
+        rbase += len(d["XA"])
 
-        X = np.empty((n, len(FEATS) + len(f25.PROTOS)), dtype="float32")
-        X[:, :len(FEATS)] = R[FEATS].to_numpy("float32")
-        for j, code in enumerate(f25.PROTOS):
-            X[:, len(FEATS) + j] = R["proto"].to_numpy() == code
-        XA.append(X)
-        lab = R["label"].to_numpy()
-        y.append((lab != "Benign").astype("int8"))
-        use.append(~np.isin(lab, TRAIN_EXCLUDED))
-        ddos.append(lab == "DDoS")
-        fold.append(np.full(n, fold_of[dev], dtype="int8"))
-        c = np.array([cut.get((dev, sc), np.inf) for sc in R["scenario"].to_numpy()])
-        late.append(R["window"].to_numpy() > c)
-        kind.append(np.r_[np.zeros(len(mid), "int8"), np.ones(len(fin), "int8")])
-
-        # credit each row to the hosts that sent a packet in that window
-        wd = W[W["device"] == dev][["meta_host", "window", "row"]]
-        for host_col, active in (("meta_src", R["fwd"].to_numpy() > 0),
-                                 ("meta_dst", R["bwd"].to_numpy() > 0)):
-            p = pd.DataFrame({"r": np.flatnonzero(active),
-                              "meta_host": R[host_col].to_numpy()[active],
-                              "window": R["window"].to_numpy()[active]})
-            p = p.merge(wd, on=["meta_host", "window"], how="inner")
-            pair_row.append((p["r"].to_numpy() + rbase).astype("int32"))
-            pair_win.append(p["row"].to_numpy("int32"))
-
-        # each row's sequence, cut to the tokens seen by the end of its window
-        with np.load(os.path.join(OUT, "seqs", dev + ".npz")) as z:
-            ids, tok, tw = z["flow_id"], z["tokens"], z["token_window"]
-        spos = pd.Series(np.arange(len(ids)), index=ids)
-        si = spos.reindex(R["flow_id"].to_numpy()).to_numpy()
-        has = ~np.isnan(si)
-        rs = np.full(n, -1, dtype="int64")
-        rs[has] = si[has].astype("int64") + seq_base
-        rc = np.zeros(n, dtype="uint8")
-        if has.any():
-            offs = tw[si[has].astype("int64")]                       # (k, 32)
-            lim = (R["window"].to_numpy() - R["w0"].to_numpy())[has][:, None]
-            rc[has] = ((offs >= 0) & (offs <= lim)).sum(axis=1).astype("uint8")
-        row_seq.append(rs)
-        row_cut.append(rc)
-        seq_tok.append(tok.astype("uint8"))
-        seq_base += len(ids)
-        rbase += n
-
-    def save(name, parts):
-        a = np.concatenate(parts)
-        np.save(os.path.join(FV, name + ".npy"), a)
+    def save(name, part):
+        a = np.concatenate(part)
+        np.save(os.path.join(fv, name + ".npy"), a)
         return a
-    XA = save("XA", XA)
-    for name, parts in (("row_y", y), ("row_use", use), ("row_ddos", ddos), ("row_fold", fold),
-                        ("row_late", late), ("row_kind", kind), ("seq_tok", seq_tok)):
-        save(name, parts)
-    pr, pw = save("pair_row", pair_row), save("pair_win", pair_win)
-    rs, rc = save("row_seq", row_seq), save("row_cut", row_cut)
+    XA = save("XA", parts["XA"])
+    for name in ("row_y", "row_use", "row_ddos", "row_fold", "row_late", "row_kind", "seq_tok"):
+        save(name, parts[name])
+    pr, pw = save("pair_row", parts["pair_row"]), save("pair_win", parts["pair_win"])
+    rs, rc = save("row_seq", parts["row_seq"]), save("row_cut", parts["row_cut"])
     cov_a = np.zeros(len(W), bool)
     cov_a[pw] = True
     cov_b = np.zeros(len(W), bool)

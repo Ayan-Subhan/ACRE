@@ -1881,3 +1881,86 @@ situation a deployed detector would meet if it saw fewer capture points than its
 ways to make the graph fair are left open: training graphs built from as many captures as a test
 fold has, or node inputs and edges that do not count capture points. The choice of which models
 the design keeps is the project owner's; the plan's §4.2 table is left as written.
+
+### 10.10 Rungs 4 and 5 under ART attacks (feature-space)
+
+On 2026-11-17 the project owner asked for rungs 4 and 5 to be tested against adversarial examples
+made with ART 1.17.1. Until then every robustness figure was the substitution probe of §10.7 and
+§10.8. On 2026-11-19 three choices were made:
+- the run is attack only, and nothing is adversarially trained;
+- view A's LightGBM is attacked by transfer;
+- rung 5's held-out split is kept. A and C alone are patterns it was trained on; B, AB, AC, BC, and
+  ABC are held out.
+
+The first plan's models of §10.9 are the ones attacked, since they are the only saved models.
+
+Design.
+- **Per view.** Each view is attacked once per run, and patterns are assembled from the per-view
+  adversarial scores. This works because the views read disjoint inputs.
+- **What moves.** The attacker edits only its own flows in the test fold's attack windows.
+  Calibration, validation, and benign rows are never edited.
+- **Dedup.** Flood traffic repeats inputs millions of times. The attacks are deterministic per
+  input, so each distinct input is attacked once and the result broadcast back, which is exact. For
+  view A, 2.1 to 4.3 million rows per fold reduce to 168,000 to 250,000 distinct ones.
+- **Settings.** Those of the CICIoT2023 phase 3 (`config/attacks_gotham.yaml`): FGSM, BIM, and PGD
+  at eps 0.1, plus DeepFool.
+
+What each view needed:
+
+| View | Model | How it is attacked | What may move |
+| --- | --- | --- | --- |
+| A | LightGBM | ART on an MLP distilled from the LightGBM's own labels (agreement 99.96% to 100%), replayed on the LightGBM in raw units | the 21 flow statistics; the 4 protocol flags are frozen |
+| B | Transformer, (32, 9) tokens | ART white-box, with `wrap()` taking an explicit input shape; eps swept over 0.1, 0.3, 0.5, 1.0 | direction, size bin, and (TCP only) flag bits of packets that exist; presence and padding frozen. A second reading rounds to valid tokens |
+| C | relational GraphSAGE | the same L-inf FGSM and PGD written on the full graph, since ART wraps one-sample models | the 11 host features of test attack nodes; absence flags frozen. No DeepFool |
+
+`scripts/31_gotham_art_rung45.py` rebuilds rungs 3, 4, and 5 as scripts 26 to 28 do. With no
+attack, every run's confusion counts must equal the stored ones before anything is reported, and
+all 12 runs pass.
+
+Results, PGD, recall on attack windows, pooled, with the worst fold in brackets:
+
+| Attacked (eps 0.1 each) | Rung 5 trained on it | Rung 3 | Rung 4 | Rung 5 |
+| --- | --- | ---: | ---: | ---: |
+| none | | 99.27% | 99.51% (98.00%) | 98.80% (95.12%) |
+| A | yes | 99.23% | 99.49% (97.93%) | 98.70% (95.12%) |
+| C | yes | 98.88% | 98.59% (95.49%) | 98.66% (95.12%) |
+| B | no | 96.76% | 98.10% (96.06%) | 97.51% (89.92%) |
+| AB | no | 96.30% | 96.23% (90.05%) | 97.39% (89.86%) |
+| AC | no | 98.22% | 98.41% (94.96%) | 98.09% (95.12%) |
+| BC | no | 93.12% | 95.81% (92.82%) | 95.96% (89.86%) |
+| ABC | no | 91.30% | 91.80% (85.01%) | 94.45% (89.78%) |
+| ABC, B at eps 0.3 | no | | 81.94% | 77.12% |
+| ABC, B at eps 0.5 | no | | 80.89% | 63.23% |
+| B alone at eps 0.5 | no | | 96.98% | 76.32% |
+
+Findings.
+- **The view models fall under attack on their own.** Under PGD:
+  - LightGBM by transfer falls from 99.98% of attack flows to 56.5%, and to 18.4% under DeepFool,
+    with residual detection from 13% to 93% across runs.
+  - The GNN falls from 86.5% of attack windows to 56.2%.
+  - The Transformer keeps 92.5% at eps 0.1, 43.0% at 0.3, and 25.4% at 0.5.
+- **The probe overstated how fast rung 5 fails.** A view moved part of the way still resembles the
+  faked patterns rung 5 was trained on, and at eps 0.1 rung 5 ties or beats rung 4 on every
+  held-out pattern.
+- **The probe's ordering returns once a view is driven far.** With view B at eps 0.3 or more,
+  rung 5 drops to 76% to 87% on B alone while rung 4 stays near 97%. Under ABC, rung 4 leads by 5
+  to 18 points. The fixed rule is the stable one across attack strengths, as §10.8 concluded.
+- **The three-outcome rule works on real adversarial examples.**
+  - Attacks on view A put 43.5% (PGD) and 72.7% (DeepFool) of attack windows in "suspected
+    evasion", against 4.2% clean.
+  - Attacks on view C lower the share, to 1.3%. That is expected, since the outcome is C flagging
+    while A passes.
+- **No attack raised false alarms.** Rung 4 goes from 3.22% to 3.08% under ABC.
+- **C2 is the weak class.** Under ABC with PGD, rung 4 keeps 58.7% of C2 windows and rung 5 76.4%.
+  BruteForce keeps 100%.
+
+Limits.
+- **Feature-space.** These are feature-space attacks: nothing makes the edited statistics, tokens,
+  or host features consistent with one another or with a packet trace.
+- **Not adaptive.** They do not target the fusion rule.
+- **Eps on a log scale.** View A's eps is in a log-scaled space.
+- **Transfer.** View A's results rest on a transfer whose strength varies sevenfold between runs.
+
+The comparison that decides between the fixed and the learned rule still needs realizable attacks
+(START-HERE §5.2). The scoring script takes any set of attacked view outputs, so those can be
+scored the same way.
