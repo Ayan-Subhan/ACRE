@@ -19,10 +19,11 @@ written below as `python`.
 | Kind | Where | What it holds |
 | --- | --- | --- |
 | Extractor | [`src/aad/extract/gotham.py`](../src/aad/extract/gotham.py) | PCAP to three views, labels, causal snapshots, `TRAIN_EXCLUDED` |
+| Attack code | [`src/aad/attacks/`](../src/aad/attacks/) | ART wrappers and attack runner; `gotham.py` holds what the three Gotham views need (§16) |
 | Shared evaluation | [`src/aad/evaluate.py`](../src/aad/evaluate.py) | metrics and the false-alarm-budget threshold, used by every rung |
 | AAD's networks | [`src/aad/models/`](../src/aad/models/) | the MLP, CNN, and LSTM of the base paper, unchanged |
 | Model settings | [`config/models.yaml`](../config/models.yaml) | architectures and the original training schedule |
-| Pipeline scripts | `scripts/10` to `scripts/29` | one script per step, numbered in the order they run |
+| Pipeline scripts | `scripts/10` to `scripts/31` | one script per step, numbered in the order they run |
 | Extracted data | `data/processed/gotham/` | flows, sequences, host windows, snapshots (gitignored, regenerates in about 8 minutes) |
 | Result files | `artifacts/reports/gotham_*` | one Markdown table and one JSON per run, plus run logs |
 | Saved scores | `artifacts/models/gotham_*` | per-fold, per-seed model outputs that later rungs reuse without retraining |
@@ -649,7 +650,145 @@ here.
 
 ---
 
-## 16. Result file index
+## 16. ART attacks on rungs 4 and 5
+
+**What.** Every robustness figure up to §15 comes from the substitution probe, which replaces one
+view's score with a benign window's score. On Nov 17 the project owner asked for rungs 4 and 5 to
+be tested against real adversarial examples made with ART 1.17.1. On Nov 19 three choices were
+settled:
+
+- attack only, with nothing adversarially trained;
+- view A's LightGBM attacked by transfer from a surrogate;
+- the same held-out split as rung 5. A and C alone count as patterns rung 5 was trained on; B, AB,
+  AC, BC and ABC are held out.
+
+The first plan's saved models from §15 are the ones attacked, because the stand-ins saved outputs
+only.
+
+**Every example here is feature-space.** Each attack edits a view model's input directly, one
+feature at a time, and nothing checks that a real flow could produce the result. View B's
+"projected" reading makes each packet token valid but not the flow as a whole. The attacks are
+untargeted, bounded in L-inf, and not adaptive to the fusion rule. Realizable attacks are
+START-HERE §5.2.
+
+**How the code works.** The views read disjoint inputs, so each (view, attack) is run once and
+gives adversarial window scores. A pattern such as AB then takes A's and B's adversarial scores
+and leaves C clean.
+
+The attacker edits only its own flows (`row_y == 1`) in the test fold's attack windows, and
+windows are re-aggregated with the same max and mean as before. Flood traffic repeats a few inputs
+millions of times. The attacks are deterministic per input, so
+[`unique_rows`](../src/aad/attacks/gotham.py#L36) attacks each distinct input once and broadcasts
+the result back, which is exact. For example, fold 3 has 2.14 million attack rows but 173,413
+distinct ones.
+
+- **View A, by transfer.** [`surrogate`](../scripts/30_gotham_art_views.py#L160) distils each
+  LightGBM into AAD's MLP. It uses the same training rows as script 29, LightGBM's predicted labels,
+  and the MinMax space of `scale_flows`. The surrogates agree with the LightGBM on 99.96% to 100%
+  of the test attack rows.
+  - [`view_a`](../scripts/30_gotham_art_views.py#L199) runs ART's FGSM, BIM, PGD and DeepFool on
+    the surrogate, with the protocol one-hots frozen.
+  - [`replay_raw`](../src/aad/attacks/gotham.py#L54) maps only the moved entries back to raw
+    units, and the LightGBM scores them.
+- **View B.** [`view_b`](../scripts/30_gotham_art_views.py#L259) wraps the Transformer at its
+  (32, 9) input, through a new `input_shape` argument on
+  [`wrap`](../src/aad/attacks/wrappers.py).
+  - [`seq_mask`](../src/aad/attacks/gotham.py#L76) lets the attack move direction, size bin and,
+    for TCP only, the flag bits of packets that exist. The presence channel and the padding stay
+    fixed.
+  - [`project_tokens`](../src/aad/attacks/gotham.py#L97) rounds the result to valid tokens. Below
+    eps 0.5, rounding undoes any change to a 0/1 channel, so B is swept over eps 0.1, 0.3, 0.5
+    and 1.0.
+- **View C.** ART cannot wrap a model whose input is the whole graph.
+  [`gnn_attack`](../src/aad/attacks/gotham.py#L128) is the same signed-gradient L-inf step, written
+  on the full graph. It moves only the 11 host features of test attack nodes, with the two absence
+  flags frozen.
+  - FGSM is one step. BIM and PGD here are the same algorithm, ART's PGD without a random start.
+  - DeepFool is not run on C.
+- **Fusion.** [`scripts/31_gotham_art_rung45.py`](../scripts/31_gotham_art_rung45.py) rebuilds
+  rung 3's rule, rung 4's calibration split and aggregation, and rung 5's rule exactly as scripts
+  26 to 28 do ([`Rules`](../scripts/31_gotham_art_rung45.py#L110)). Calibration and validation
+  windows are never touched.
+  - Before reporting anything, it checks that with no attack every run's rung 3, 4 and 5 confusion
+    counts equal the stored ones. All 12 runs pass.
+
+The attack settings are those of CICIoT2023's phase 3
+([`config/attacks_gotham.yaml`](../config/attacks_gotham.yaml)): eps 0.1; BIM 10 steps of 0.01;
+PGD 40 steps of 0.01; DeepFool up to 50 iterations.
+
+**Result: each view model on its own.** The share of the attacker's flows (A, B) or attack windows
+(C) still called attack, mean of 12 runs:
+
+| View model | Clean | FGSM | BIM | PGD | DeepFool |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| A, LightGBM (transfer) | 99.98% | 59.20% | 56.44% | 56.48% | 18.40% |
+| A, its surrogate | 100% | 90.91% | 90.24% | 87.69% | 90.12% |
+| B, Transformer, eps 0.1 | 99.88% | 93.98% | 93.05% | 92.53% | 17.99% |
+| B, eps 0.3 / 0.5 / 1.0, PGD |  |  |  | 43.03% / 25.42% / 16.24% |  |
+| C, GNN | 86.54% | 67.93% | 61.34% | 56.16% | not run |
+
+- The transfer to LightGBM varies across runs: residual detection under PGD ranges from 13% to
+  93%. On the weak runs it is far below the surrogate's own, so the trees are more fragile than
+  the network they were distilled into.
+- DeepFool has no budget. Its largest move is 0.69 of a feature's range on A and the full range
+  on B.
+- Attacking view C changes benign test windows flagged by -0.09 points. Moving a node does move
+  its neighbours, but here it moves them toward benign.
+
+**Result: the rungs under attack, eps 0.1 on every view, view B feature-space, PGD.** Recall on
+the test folds' attack windows, pooled over folds, mean of 3 seeds, with the worst fold in
+brackets. Clean recall is rung 3 99.27%, rung 4 99.51% (98.00%) and rung 5 98.80% (95.12%):
+
+| Attacked | Rung 5 trained on it? | Rung 3 | Rung 4 | Rung 5 | Rung 4 "suspected evasion" | Probe, rung 4 / rung 5 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| A | yes | 99.23% | 99.49% (97.93%) | 98.70% (95.12%) | 43.53% | 99.48% / 98.30% |
+| C | yes | 98.88% | 98.59% (95.49%) | 98.66% (95.12%) | 1.28% | 98.06% / 98.06% |
+| B | held out | 96.76% | 98.10% (96.06%) | 97.51% (89.92%) | 4.15% | 96.50% / 77.81% |
+| AB | held out | 96.30% | 96.23% (90.05%) | 97.39% (89.86%) | 43.53% | 90.16% / 32.72% |
+| AC | held out | 98.22% | 98.41% (94.96%) | 98.09% (95.12%) | 30.16% | 97.66% / 63.86% |
+| BC | held out | 93.12% | 95.81% (92.82%) | 95.96% (89.86%) | 1.28% | 92.35% / 43.09% |
+| ABC | held out | 91.30% | 91.80% (85.01%) | 94.45% (89.78%) | 30.16% | (no probe) |
+
+**Result: view B's budget, PGD, feature-space reading:**
+
+| B's eps | B alone, rung 4 | B alone, rung 5 | ABC, rung 4 | ABC, rung 5 |
+| ---: | ---: | ---: | ---: | ---: |
+| 0.1 | 98.10% | 97.51% | 91.80% | 94.45% |
+| 0.3 | 96.89% | 87.24% | 81.94% | 77.12% |
+| 0.5 | 96.98% | 76.32% | 80.89% | 63.23% |
+| 1.0 | 96.95% | 77.87% | 81.59% | 66.24% |
+
+The projected reading needs eps 0.5 to bite. At 0.5, ABC gives rung 4 84.49% and rung 5 73.67%.
+
+**What it shows.**
+- **At eps 0.1 the probe overstates the damage, and rung 5 is not broken.** The ART attacks move a
+  view's score only part of the way: the Transformer still calls 92.5% of attack flows attack.
+  Held-out patterns therefore stay close to what rung 5 was trained on. Rung 5 ties or beats rung 4
+  on every multi-view pattern, for example ABC at 94.45% against 91.80%. The probe had rung 5 at
+  32.72% on AB.
+- **Once view B is really evaded, the probe's ordering returns.** From eps 0.3, attacking B alone
+  takes rung 5 to 76% to 87%, while rung 4 stays at about 97%. Under ABC, rung 4 leads by 5 to 18
+  points. Rung 4 is the more stable rule across budgets. Rung 5 is better only while the attack
+  is weak.
+- **Rung 4's third outcome fires on view A attacks.** 43.53% of attack windows are labelled
+  "suspected evasion" under PGD on A, and 72.65% under DeepFool, against 4.15% clean. This is the
+  design's intended behaviour, C flagging while A passes, seen here with real adversarial examples
+  for the first time.
+- **No attack raised false alarms.** Rung 4's rate goes from 3.22% to 3.08% under ABC. The 3.22%
+  itself is the GNN's graph problem of §15, not the attack.
+- **C2 is the weak class.** Under ABC with PGD, rung 4 keeps 58.74% of C2 windows and rung 5
+  76.38%. DDoS keeps 86% to 88%, and BruteForce 100%.
+
+**Issues to state.** All of this is feature-space and non-adaptive. An attacker who knew the
+fusion rule would target it, and one who had to send real packets could not make most of these
+edits. Eps is a fraction of each feature's scaled range, and for view A that range is
+log-transformed, so 0.1 can be a large change in raw units. View A's figures depend on how well
+the attack transfers, which varies sevenfold between runs. Only the first plan's models were
+attacked; the stand-ins were not.
+
+---
+
+## 17. Result file index
 
 Every result file behind this document. The `.md` file is the table to open; the `.json` beside it holds the same run per fold and per seed, for anyone who wants to recompute a figure. All are in `artifacts/reports/` except the first, which is in `data/processed/gotham/`.
 
@@ -680,6 +819,8 @@ Every result file behind this document. The `.md` file is the table to open; the
 | §14 Rung 5 | [`gotham_rung5.md`](../artifacts/reports/gotham_rung5.md) | [`gotham_rung5.json`](../artifacts/reports/gotham_rung5.json) | Learned rule on p-values against rungs 3 and 4, on trained and held-out faked patterns; first table: one view model swapped at a time |
 | §15 First plan's models | [`gotham_rung3_firstplan.md`](../artifacts/reports/gotham_rung3_firstplan.md) | [`gotham_rung3_firstplan.json`](../artifacts/reports/gotham_rung3_firstplan.json) | Each view model alone, old and new, GNN ablations, and rung 3 with one model swapped at a time |
 | §15 First plan's models | [`gotham_gnn_same_edges.log`](../artifacts/reports/gotham_gnn_same_edges.log) |  | GNN false alarms by number of same-address neighbors, and neighbor counts per fold |
+| §16 ART attacks | [`gotham_art_rung45.md`](../artifacts/reports/gotham_art_rung45.md) | [`gotham_art_rung45.json`](../artifacts/reports/gotham_art_rung45.json) | Each view model under attack, rungs 3 to 5 under every attacked-view pattern, view B's eps sweep, false alarms, per class |
+| §16 ART attacks | [`gotham_art_rung45.log`](../artifacts/reports/gotham_art_rung45.log) |  | The reproduction check per run, and the console output of the fusion |
 
 Run logs and partial outputs, kept so each run can be audited:
 
@@ -692,6 +833,7 @@ Run logs and partial outputs, kept so each run can be audited:
 | `gotham_rung3_causal.log`, `gotham_rung3_causal_f0.log` to `_f3.log` | rung 3 causal |
 | `gotham_views_firstplan_a.log`, `_b_s42.log`, `_b_s7.log`, `_b_s2026.log`, `_c.log`, `_c_nosame.log`, `_c_noprev.log`, `_c_noedges.log` | the first plan's view models, per view and ablation (§15) |
 | `gotham_rung3_firstplan.log`, `gotham_rung4.log`, `gotham_rung5.log` | console output of the rung 3, 4, and 5 runs on all families |
+| `gotham_art_views_surrogate.log`, `_a.log`, `_b.log`, `_c.log` | the ART attacks per view: surrogate agreement, clean re-score check, and detection before and after each attack, per run (§16) |
 
 Saved model outputs, in `artifacts/models/`, which let a later rung run without retraining:
 
@@ -703,10 +845,12 @@ Saved model outputs, in `artifacts/models/`, which let a later rung run without 
 | `gotham_rung3_causal/` | window-level outputs of the causal views, stand-in models | `scripts/26 --stage fuse`, `scripts/29 --stage merge` |
 | `gotham_views_firstplan/` | one file per run with every view output, old and new (`fold*_seed*.npz`); the per-view parts; the LightGBM models (`_a_lgbm.txt`) and network weights (`_b_transformer.weights.h5`, `_c_gnn.weights.h5`) | `scripts/27`, `scripts/28`, `scripts/29 --stage rung3` |
 | `data/processed/gotham/graph_firstplan.npz` | the three edge lists of view C's graph | `scripts/29 --views c` |
+| `adversarial_gotham/` (in `artifacts/`) | one file per (run, view, attack, eps): adversarial window scores and a `meta` record with the settings and per-view metrics, 240 files, 9 MB | `scripts/31` |
+| `gotham_views_firstplan/fold*_seed*_a_surrogate.keras` and `_a_surrogate_scale.npz` | the MLP surrogates of view A's LightGBM and their scaling | `scripts/30 --stage a` |
 
 ---
 
-## 17. Reproducing everything, in order
+## 18. Reproducing everything, in order
 
 | Step | Command | Time on this machine |
 | --- | --- | --- |
@@ -726,10 +870,14 @@ Saved model outputs, in `artifacts/models/`, which let a later rung run without 
 | Merge and rung 3 | `python scripts/29_gotham_views_firstplan.py --stage merge`, then `--stage rung3` | 2 min |
 | Rung 4 | `python scripts/27_gotham_rung4.py` (after the merge; reads every family) | 2 min |
 | Rung 5 | `python scripts/28_gotham_rung5.py` (after the merge) | 3 min |
+| ART attacks, view C | `python scripts/30_gotham_art_views.py --stage c` | about 5 min |
+| ART attacks, view B | `python scripts/30_gotham_art_views.py --stage b` | about 25 min |
+| ART attacks, view A | `python scripts/30_gotham_art_views.py --stage surrogate`, then `--stage a` | about 20 min, then 80 min |
+| Rungs under attack | `python scripts/31_gotham_art_rung45.py` | 1.5 min |
 
 ---
 
-## 18. Change log
+## 19. Change log
 
 | Date | Change | Sections affected |
 | --- | --- | --- |
@@ -738,3 +886,4 @@ Saved model outputs, in `artifacts/models/`, which let a later rung run without 
 | Nov 15, 2026 | Result file index added (§14), listing every table, per-run JSON, log, and saved-output folder; replication bundle described in `REPLICATE.md` | §14 |
 | Nov 16, 2026 | Rung 5 added (§14): learned rule on p-values, trained on clean plus faked-view windows, with rung 4 scored on the same test windows; later sections renumbered | §0, §4, §14 to §17 |
 | Nov 18, 2026 | The first plan's view models added (§15): LightGBM on view A, a Transformer on view B, and a GNN on view C, with rungs 3 to 5 rerun on them one swap at a time; the earlier families reproduce exactly; line links for scripts 25 to 27 moved with the code; later sections renumbered | §0, §14 to §18 |
+| Nov 19, 2026 | ART attacks on rungs 4 and 5 added (§16): feature-space FGSM, BIM, PGD, and DeepFool on the first plan's view models (view A by transfer from a surrogate), every attacked-view pattern scored by rungs 3 to 5 after the clean figures reproduce exactly; later sections renumbered | §0, §16 to §19 |
