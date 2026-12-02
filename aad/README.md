@@ -124,6 +124,19 @@ tests, reads the cache and takes about a minute. `--rescan` forces a fresh read.
 > [`docs/ciciot2023-features.md`](docs/ciciot2023-features.md) for how CICIoT2023's features were
 > produced. Earlier results are archived in `artifacts/superseded/{39,38}features/`.
 
+> **Dataset notes (2026-10-20).** [`docs/ciciot2023-label-quality.md`](docs/ciciot2023-label-quality.md)
+> records two findings and how they read against M2/M4: CICIoT2023 is an **IP-layer** capture with no
+> IoT application protocol (MQTT/CoAP/Zigbee/…) below IP, and its labels are good enough for the
+> binary/category task we use (the stealthy-category recall gap is genuine, not benign contamination).
+
+> **Next phase (2026-11-08).** M5–M8 on AAD are **on hold** pending supervisor approval. The project
+> is moving to a multi-view pipeline on Gotham 2025, with AAD kept as the baseline;
+> [`docs/gotham-implementation-plan.md`](docs/gotham-implementation-plan.md) is the engineering plan
+> (phases 1–3 run on the released captures; the live testbed needs a Linux host with KVM).
+> Status and results of the five-rung ladder on Gotham: [`docs/gotham-progress.md`](docs/gotham-progress.md)
+> (short record), [`docs/gotham-walkthrough.md`](docs/gotham-walkthrough.md) (guided path with code and
+> result citations), and [`REPLICATE.md`](REPLICATE.md) (how to rerun each result).
+
 ## Phase 1 (M1) in one paragraph
 
 Every class is **deduplicated on the full 46.7M rows first** (at float32 precision:
