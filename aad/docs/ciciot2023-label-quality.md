@@ -75,8 +75,8 @@ part of the FYP, not a defect in our pipeline.
 **Consequence for the novelty argument.** Anything we claim as an IoT-specific contribution cannot
 come from the protocol content of CICIoT2023, because there is none below IP. Novelty has to come
 from (a) the adversary/realism side (M4+), or (b) bringing in an IoT-application-protocol attack
-surface that CICIoT2023 does not cover (MQTT/CoAP). The companion catalog
-[`novel-iot-attacks-catalog.md`](novel-iot-attacks-catalog.md) lists candidate attacks for (b).
+surface that CICIoT2023 does not cover (MQTT/CoAP). A companion catalog of candidate attacks
+for (b) is kept outside the repository for now.
 
 ---
 
@@ -202,8 +202,8 @@ statistics), not *attack↔benign* contamination.
 2. **Our labels are good enough for binary/category detection**, which is all M2–M8 use; the known
    CICIoT2023 label problems are at the per-flow/per-device level we never rely on.
 3. **M4 is robust to the label concern by construction** (the all-three-detect denominator); say so.
-4. Candidate attacks that would add genuine IoT relevance are catalogued in
-   [`novel-iot-attacks-catalog.md`](novel-iot-attacks-catalog.md).
+4. Candidate attacks that would add genuine IoT relevance are catalogued in a companion
+   note kept outside the repository for now.
 
 ### Reproducing §1–§2
 
