@@ -13,7 +13,7 @@ example), *what* came out, and what it means for the thesis. Run on machine B (C
 > its own surrogate models (grey box). Its main lever is **splitting traffic over many short
 > connections**, because the models lean on per-connection running totals. The rule-based
 > validator stops only 6–14% of rows that fool the models, and a validator-aware attacker wins a
-> third of those back. Floods stay protected (≤ 5%) by their 100-packet-window statistics, not by
+> third of those back. Floods stay protected (≤ 5.7%) by their 100-packet-window statistics, not by
 > the validator or throttling limits; the stealthy 10-packet categories (Recon, Spoofing, Web,
 > BruteForce) carry almost all the risk. How large the hole is depends on how much an attacker
 > can change about its connections (spec A 7% → B 21% → C 39%), and packet-level checks (M7) must
@@ -484,7 +484,7 @@ an attacker has to target all members at once (the `_ens` rows above).
 
 - **Floods are safe; the stealthy categories are not.** Every attack category that shares the
   benign 10-packet window loses a quarter to two thirds of its detections to a realistic
-  attacker; floods lose at most 5%.
+  attacker; floods lose at most 5.7%.
 - **The flood floor is not what protects them.** Allowing floods to drop to 25% of their rate
   instead of 50% changes their evasion by at most 0.4 points (sweep in Table IV-d §8). What
   separates floods is the 100-packet window's statistics, which the attacker cannot change.
