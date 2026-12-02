@@ -1,0 +1,27 @@
+78 devices with benign windows, 38,028 benign windows total
+
+pairwise overlap over 3,003 pairs: median 0.249, share at zero 44.4%, share above 0.5 8.9%
+
+=== family pooling, the incumbent ===
+  12 groups: interior 9, uncertifiable 2, saturated 1
+  weakest within-group overlap, per multi-device group: 0.245, 0.249, 0.475, 0.495, 0.498, 0.503, 0.533, 0.556, 0.734, 0.750
+
+=== overlap clusters, at several thresholds ===
+   tau  groups  interior  saturated  uncert.  weakest within-group
+   0.2       5         3          1        1                 0.245
+   0.3      10         6          0        4                 0.475
+   0.4      10         6          0        4                 0.475
+   0.5      12         7          0        5                 0.490
+   0.6      24        10          1       13                 0.543
+   0.7      33        10          3       20                 0.699
+
+=== clusters at tau = 0.2: fewest uncertifiable groups, then strongest weakest-link overlap ===
+  56 device(s), 33,291 benign, n_cal  8322, interior       families: air-quality, building-monitor, cooler-motor, domotic-monitor, hydraulic-system, predictive-maintenance
+  15 device(s),  1,387 benign, n_cal   346, interior       families: combined-cycle, combined-cycle-tls
+   4 device(s),  2,530 benign, n_cal   632, interior       families: ip-camera-museum, ip-camera-street
+   2 device(s),    474 benign, n_cal   118, saturated      families: stream-consumer
+   1 device(s),    346 benign, n_cal    86, uncertifiable  families: city-power
+
+  clusters spanning more than one family: 3 of 5
+  a cluster that mixes families is a case where the family unit would have split
+  devices that calibrate for each other

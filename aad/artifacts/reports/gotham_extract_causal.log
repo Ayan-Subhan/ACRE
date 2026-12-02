@@ -1,0 +1,87 @@
+78 device(s), 110 capture(s), 25.1 GB, 5 worker(s)
+  [  6.9%] iotsim-ip-camera-museum-2                   1,233,584 pkt          3 flows         3 seqs     255 win  tier1 100.0%  tier2  0.0%  none  0.0%    47.6s
+  [ 11.4%] iotsim-ip-camera-street-2                     784,331 pkt          9 flows         3 seqs     261 win  tier1 100.0%  tier2  0.0%  none  0.0%    28.3s
+  [ 14.3%] iotsim-domotic-monitor-1                    2,254,349 pkt  1,182,942 flows   438,830 seqs   3,205 win  tier1  99.9%  tier2  0.1%  none  0.0%   110.6s
+  [ 16.9%] iotsim-stream-consumer-2                      465,835 pkt        191 flows       191 seqs     237 win  tier1 100.0%  tier2  0.0%  none  0.0%    16.6s
+  [ 19.5%] iotsim-stream-consumer-1                      465,585 pkt        192 flows       192 seqs     237 win  tier1 100.0%  tier2  0.0%  none  0.0%    16.7s
+  [ 43.5%] iotsim-ip-camera-street-1                   5,610,368 pkt    909,065 flows   349,499 seqs   1,954 win  tier1 100.0%  tier2  0.0%  none  0.0%   233.6s
+  [ 43.6%] iotsim-combined-cycle-10                      269,218 pkt      9,630 flows     7,541 seqs     969 win  tier1  98.5%  tier2  1.2%  none  0.3%     7.1s
+  [ 43.6%] iotsim-air-quality-1                          193,880 pkt      3,281 flows     3,263 seqs   2,217 win  tier1 100.0%  tier2  0.0%  none  0.0%     3.4s
+  [ 43.6%] iotsim-predictive-maintenance-12               22,709 pkt      1,975 flows     1,975 seqs     511 win  tier1 100.0%  tier2  0.0%  none  0.0%     1.0s
+  [ 43.7%] iotsim-predictive-maintenance-15               22,714 pkt      1,989 flows     1,989 seqs     511 win  tier1 100.0%  tier2  0.0%  none  0.0%     1.0s
+  [ 43.7%] iotsim-predictive-maintenance-11               22,699 pkt      1,982 flows     1,982 seqs     511 win  tier1 100.0%  tier2  0.0%  none  0.0%     0.9s
+  [ 43.7%] iotsim-predictive-maintenance-13               22,703 pkt      1,993 flows     1,993 seqs     511 win  tier1 100.0%  tier2  0.0%  none  0.0%     0.9s
+  [ 43.7%] iotsim-predictive-maintenance-14               22,691 pkt      1,977 flows     1,977 seqs     511 win  tier1 100.0%  tier2  0.0%  none  0.0%     1.0s
+  [ 43.7%] iotsim-cooler-motor-14                         23,229 pkt        278 flows       278 seqs     510 win  tier1 100.0%  tier2  0.0%  none  0.0%     0.9s
+  [ 43.8%] iotsim-cooler-motor-11                         23,232 pkt        280 flows       280 seqs     510 win  tier1 100.0%  tier2  0.0%  none  0.0%     0.9s
+  [ 43.8%] iotsim-cooler-motor-15                         23,225 pkt        280 flows       280 seqs     510 win  tier1 100.0%  tier2  0.0%  none  0.0%     0.8s
+  [ 43.8%] iotsim-cooler-motor-13                         23,217 pkt        279 flows       279 seqs     510 win  tier1 100.0%  tier2  0.0%  none  0.0%     0.8s
+  [ 43.8%] iotsim-cooler-motor-12                         23,196 pkt        278 flows       278 seqs     510 win  tier1 100.0%  tier2  0.0%  none  0.0%     0.8s
+  [ 43.8%] iotsim-cooler-motor-10                         23,230 pkt        279 flows       279 seqs     510 win  tier1 100.0%  tier2  0.0%  none  0.0%     0.9s
+  [ 43.8%] iotsim-cooler-motor-7                          23,242 pkt        280 flows       280 seqs     510 win  tier1 100.0%  tier2  0.0%  none  0.0%     0.9s
+  [ 43.8%] iotsim-cooler-motor-4                          23,229 pkt        280 flows       280 seqs     510 win  tier1 100.0%  tier2  0.0%  none  0.0%     0.8s
+  [ 43.8%] iotsim-cooler-motor-1                          23,225 pkt        280 flows       280 seqs     510 win  tier1 100.0%  tier2  0.0%  none  0.0%     2.7s
+  [ 43.8%] iotsim-cooler-motor-3                          23,217 pkt        278 flows       278 seqs     510 win  tier1 100.0%  tier2  0.0%  none  0.0%     0.9s
+  [ 43.9%] iotsim-cooler-motor-2                          23,222 pkt        280 flows       280 seqs     510 win  tier1 100.0%  tier2  0.0%  none  0.0%     1.1s
+  [ 43.9%] iotsim-cooler-motor-9                          23,212 pkt        280 flows       280 seqs     510 win  tier1 100.0%  tier2  0.0%  none  0.0%     0.9s
+  [ 43.9%] iotsim-cooler-motor-6                          23,213 pkt        280 flows       280 seqs     510 win  tier1 100.0%  tier2  0.0%  none  0.0%     0.8s
+  [ 43.9%] iotsim-cooler-motor-5                          23,206 pkt        279 flows       279 seqs     510 win  tier1 100.0%  tier2  0.0%  none  0.0%     1.1s
+  [ 43.9%] iotsim-cooler-motor-8                          23,194 pkt        280 flows       280 seqs     510 win  tier1 100.0%  tier2  0.0%  none  0.0%     1.2s
+  [ 43.9%] iotsim-predictive-maintenance-1                14,424 pkt      1,995 flows     1,995 seqs     511 win  tier1 100.0%  tier2  0.0%  none  0.0%     1.9s
+  [ 43.9%] iotsim-predictive-maintenance-4                14,418 pkt      1,986 flows     1,986 seqs     511 win  tier1 100.0%  tier2  0.0%  none  0.0%     0.6s
+  [ 43.9%] iotsim-predictive-maintenance-10               14,406 pkt      1,991 flows     1,991 seqs     511 win  tier1 100.0%  tier2  0.0%  none  0.0%     0.5s
+  [ 43.9%] iotsim-predictive-maintenance-3                14,414 pkt      1,992 flows     1,992 seqs     511 win  tier1 100.0%  tier2  0.0%  none  0.0%     0.5s
+  [ 43.9%] iotsim-predictive-maintenance-6                14,414 pkt      1,997 flows     1,997 seqs     511 win  tier1 100.0%  tier2  0.0%  none  0.0%     0.7s
+  [ 44.0%] iotsim-predictive-maintenance-8                14,414 pkt      1,988 flows     1,988 seqs     511 win  tier1 100.0%  tier2  0.0%  none  0.0%     0.7s
+  [ 44.0%] iotsim-predictive-maintenance-7                14,411 pkt      1,980 flows     1,980 seqs     511 win  tier1 100.0%  tier2  0.0%  none  0.0%     0.7s
+  [ 44.0%] iotsim-predictive-maintenance-2                14,412 pkt      1,990 flows     1,990 seqs     511 win  tier1 100.0%  tier2  0.0%  none  0.0%     0.6s
+  [ 44.0%] iotsim-predictive-maintenance-5                14,403 pkt      1,981 flows     1,981 seqs     511 win  tier1 100.0%  tier2  0.0%  none  0.0%     0.6s
+  [ 44.0%] iotsim-predictive-maintenance-9                14,399 pkt      1,985 flows     1,985 seqs     511 win  tier1 100.0%  tier2  0.0%  none  0.0%     0.6s
+  [ 44.0%] iotsim-hydraulic-system-15                      3,869 pkt        421 flows       279 seqs     538 win  tier1  94.6%  tier2  0.0%  none  5.4%     0.2s
+  [ 44.0%] iotsim-hydraulic-system-12                      3,867 pkt        422 flows       280 seqs     540 win  tier1  94.6%  tier2  0.0%  none  5.4%     0.2s
+  [ 44.0%] iotsim-hydraulic-system-11                      3,853 pkt        420 flows       278 seqs     538 win  tier1  94.6%  tier2  0.0%  none  5.4%     0.2s
+  [ 44.0%] iotsim-hydraulic-system-14                      3,735 pkt        422 flows       280 seqs     540 win  tier1  94.6%  tier2  0.0%  none  5.4%     0.1s
+  [ 44.0%] iotsim-hydraulic-system-13                      3,710 pkt        421 flows       279 seqs     538 win  tier1  94.6%  tier2  0.0%  none  5.4%     0.1s
+  [ 44.0%] iotsim-hydraulic-system-8                       3,874 pkt        419 flows       277 seqs     538 win  tier1  94.7%  tier2  0.0%  none  5.3%     0.1s
+  [ 44.0%] iotsim-hydraulic-system-5                       3,873 pkt        421 flows       279 seqs     538 win  tier1  94.6%  tier2  0.0%  none  5.4%     0.1s
+  [ 44.0%] iotsim-hydraulic-system-10                      3,868 pkt        421 flows       279 seqs     538 win  tier1  94.6%  tier2  0.0%  none  5.4%     0.1s
+  [ 44.0%] iotsim-hydraulic-system-3                       3,863 pkt        422 flows       280 seqs     538 win  tier1  94.6%  tier2  0.0%  none  5.4%     0.1s
+  [ 44.0%] iotsim-hydraulic-system-4                       3,849 pkt        422 flows       280 seqs     538 win  tier1  94.6%  tier2  0.0%  none  5.4%     0.1s
+  [ 44.0%] iotsim-hydraulic-system-9                       3,839 pkt        422 flows       280 seqs     538 win  tier1  94.6%  tier2  0.0%  none  5.4%     0.1s
+  [ 44.0%] iotsim-hydraulic-system-6                       3,806 pkt        421 flows       279 seqs     540 win  tier1  94.6%  tier2  0.0%  none  5.4%     0.1s
+  [ 44.0%] iotsim-hydraulic-system-7                       3,808 pkt        422 flows       280 seqs     538 win  tier1  94.6%  tier2  0.0%  none  5.4%     0.1s
+  [ 44.1%] iotsim-hydraulic-system-1                       3,802 pkt        419 flows       277 seqs     538 win  tier1  94.6%  tier2  0.0%  none  5.4%     0.3s
+  [ 44.1%] iotsim-hydraulic-system-2                       3,765 pkt        421 flows       279 seqs     538 win  tier1  94.6%  tier2  0.0%  none  5.4%     0.1s
+  [ 44.1%] iotsim-combined-cycle-tls-2                     2,819 pkt        267 flows       133 seqs      89 win  tier1  87.8%  tier2  5.8%  none  6.4%     0.1s
+  [ 44.1%] iotsim-combined-cycle-tls-4                     2,819 pkt        266 flows       133 seqs      90 win  tier1  87.8%  tier2  5.8%  none  6.4%     0.1s
+  [ 44.1%] iotsim-combined-cycle-tls-3                     2,818 pkt        266 flows       133 seqs      89 win  tier1  87.8%  tier2  5.8%  none  6.4%     0.1s
+  [ 44.1%] iotsim-combined-cycle-tls-1                     2,818 pkt        266 flows       133 seqs      91 win  tier1  87.8%  tier2  5.8%  none  6.4%     0.1s
+  [ 44.1%] iotsim-combined-cycle-tls-5                     2,818 pkt        264 flows       132 seqs      88 win  tier1  87.9%  tier2  5.8%  none  6.4%     0.1s
+  [ 44.1%] iotsim-building-monitor-2                       2,392 pkt        534 flows       534 seqs     512 win  tier1 100.0%  tier2  0.0%  none  0.0%     0.1s
+  [ 44.1%] iotsim-building-monitor-4                       2,389 pkt        532 flows       532 seqs     512 win  tier1 100.0%  tier2  0.0%  none  0.0%     0.1s
+  [ 44.1%] iotsim-building-monitor-3                       2,383 pkt        535 flows       535 seqs     512 win  tier1 100.0%  tier2  0.0%  none  0.0%     0.1s
+  [ 44.1%] iotsim-building-monitor-5                       2,379 pkt        536 flows       536 seqs     512 win  tier1 100.0%  tier2  0.0%  none  0.0%     0.1s
+  [ 44.1%] iotsim-domotic-monitor-5                        2,337 pkt        532 flows       526 seqs     517 win  tier1  99.6%  tier2  0.0%  none  0.4%     0.1s
+  [ 44.1%] iotsim-domotic-monitor-3                        2,331 pkt        531 flows       525 seqs     517 win  tier1  99.6%  tier2  0.0%  none  0.4%     0.1s
+  [ 44.1%] iotsim-domotic-monitor-2                        2,332 pkt        523 flows       517 seqs     512 win  tier1  99.6%  tier2  0.0%  none  0.4%     0.1s
+  [ 44.1%] iotsim-domotic-monitor-4                        2,322 pkt        529 flows       523 seqs     514 win  tier1  99.6%  tier2  0.0%  none  0.4%     0.1s
+  [ 44.1%] iotsim-combined-cycle-9                         1,137 pkt        262 flows       128 seqs      85 win  tier1  65.8%  tier2  0.0%  none 34.2%     0.1s
+  [ 44.1%] iotsim-combined-cycle-8                         1,136 pkt        259 flows       127 seqs      83 win  tier1  65.8%  tier2  0.0%  none 34.2%     0.1s
+  [ 44.1%] iotsim-combined-cycle-6                         1,131 pkt        258 flows       127 seqs      86 win  tier1  66.0%  tier2  0.0%  none 34.0%     0.1s
+  [ 44.1%] iotsim-combined-cycle-2                         1,132 pkt        260 flows       127 seqs      84 win  tier1  65.6%  tier2  0.0%  none 34.4%     0.1s
+  [ 44.1%] iotsim-combined-cycle-4                         1,131 pkt        257 flows       125 seqs      84 win  tier1  65.8%  tier2  0.0%  none 34.2%     0.1s
+  [ 44.1%] iotsim-combined-cycle-7                         1,129 pkt        259 flows       127 seqs      82 win  tier1  65.8%  tier2  0.0%  none 34.2%     0.1s
+  [ 44.1%] iotsim-combined-cycle-5                         1,128 pkt        257 flows       126 seqs      82 win  tier1  66.0%  tier2  0.0%  none 34.0%     0.1s
+  [ 44.1%] iotsim-combined-cycle-3                         1,128 pkt        259 flows       127 seqs      86 win  tier1  65.8%  tier2  0.0%  none 34.2%     0.1s
+  [ 46.2%] iotsim-city-power-1                         1,653,893 pkt    895,030 flows   357,383 seqs     469 win  tier1 100.0%  tier2  0.0%  none  0.0%    84.7s
+  [ 55.2%] iotsim-building-monitor-1                   5,687,808 pkt  3,424,309 flows   435,048 seqs   2,658 win  tier1 100.0%  tier2  0.0%  none  0.0%   318.1s
+  [ 64.5%] iotsim-combined-cycle-1                     5,968,227 pkt  3,534,686 flows   335,530 seqs   1,309 win  tier1  99.9%  tier2  0.1%  none  0.0%   329.0s
+  [100.0%] iotsim-ip-camera-museum-1                  10,584,634 pkt  4,001,418 flows   333,741 seqs   1,137 win  tier1 100.0%  tier2  0.0%  none  0.0%   438.3s
+
+78 device(s) in 7.4 min (57 MB/s wall clock)
+  packets        35,877,022
+  flows          14,008,716
+  sequences       2,305,308
+  host windows       43,526
+  labelled by exact key 99.9%, unlabelled 0.0%
+  summary -> data/processed/gotham\extract_summary.csv
