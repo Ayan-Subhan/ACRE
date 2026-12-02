@@ -1,0 +1,12 @@
+fold 0 seed   42 view C_nosame: 25,865 train nodes, edges kept {'talk': 62912, 'same': 0, 'prev': 39750}, GNN 19,970 weights, epoch 375, 266s
+fold 0 seed    7 view C_nosame: 25,865 train nodes, edges kept {'talk': 62912, 'same': 0, 'prev': 39750}, GNN 19,970 weights, epoch 249, 190s
+fold 0 seed 2026 view C_nosame: 25,865 train nodes, edges kept {'talk': 62912, 'same': 0, 'prev': 39750}, GNN 19,970 weights, epoch 179, 141s
+fold 1 seed   42 view C_nosame: 25,610 train nodes, edges kept {'talk': 62912, 'same': 0, 'prev': 39750}, GNN 19,970 weights, epoch 171, 137s
+fold 1 seed    7 view C_nosame: 25,610 train nodes, edges kept {'talk': 62912, 'same': 0, 'prev': 39750}, GNN 19,970 weights, epoch 179, 141s
+fold 1 seed 2026 view C_nosame: 25,610 train nodes, edges kept {'talk': 62912, 'same': 0, 'prev': 39750}, GNN 19,970 weights, epoch 249, 204s
+fold 2 seed   42 view C_nosame: 26,673 train nodes, edges kept {'talk': 62912, 'same': 0, 'prev': 39750}, GNN 19,970 weights, epoch 335, 256s
+fold 2 seed    7 view C_nosame: 26,673 train nodes, edges kept {'talk': 62912, 'same': 0, 'prev': 39750}, GNN 19,970 weights, epoch 182, 154s
+fold 2 seed 2026 view C_nosame: 26,673 train nodes, edges kept {'talk': 62912, 'same': 0, 'prev': 39750}, GNN 19,970 weights, epoch 172, 146s
+fold 3 seed   42 view C_nosame: 24,413 train nodes, edges kept {'talk': 62912, 'same': 0, 'prev': 39750}, GNN 19,970 weights, epoch 288, 205s
+fold 3 seed    7 view C_nosame: 24,413 train nodes, edges kept {'talk': 62912, 'same': 0, 'prev': 39750}, GNN 19,970 weights, epoch 138, 120s
+fold 3 seed 2026 view C_nosame: 24,413 train nodes, edges kept {'talk': 62912, 'same': 0, 'prev': 39750}, GNN 19,970 weights, epoch 216, 176s

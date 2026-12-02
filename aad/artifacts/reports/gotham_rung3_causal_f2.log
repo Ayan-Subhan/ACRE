@@ -1,0 +1,15 @@
+C:\Users\PC\Downloads\base_imp (1)\base_imp\.venv\lib\site-packages\joblib\externals\loky\backend\context.py:136: UserWarning: Could not find the number of physical cores for the following reason:
+[WinError 2] The system cannot find the file specified
+Returning the number of logical cores instead. You can silence this warning by setting LOKY_MAX_CPU_COUNT to the number of cores you want to use.
+  warnings.warn(
+  File "C:\Users\PC\Downloads\base_imp (1)\base_imp\.venv\lib\site-packages\joblib\externals\loky\backend\context.py", line 257, in _count_physical_cores
+    cpu_info = subprocess.run(
+  File "C:\Users\PC\AppData\Local\Programs\Python\Python310\lib\subprocess.py", line 503, in run
+    with Popen(*popenargs, **kwargs) as process:
+  File "C:\Users\PC\AppData\Local\Programs\Python\Python310\lib\subprocess.py", line 971, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+  File "C:\Users\PC\AppData\Local\Programs\Python\Python310\lib\subprocess.py", line 1456, in _execute_child
+    hp, ht, pid, tid = _winapi.CreateProcess(executable, args,
+fold 2 seed   42: 222,873 train rows, 174,166 train sequences, MLP-A 13 epochs, CNN-B 25 epochs, 568s
+fold 2 seed    7: 222,873 train rows, 174,137 train sequences, MLP-A 17 epochs, CNN-B 24 epochs, 545s
+fold 2 seed 2026: 222,873 train rows, 174,095 train sequences, MLP-A 12 epochs, CNN-B 28 epochs, 395s

@@ -1,0 +1,12 @@
+fold 0 seed   42 view A: 216,837 train rows, LightGBM 174 rounds, 10s
+fold 0 seed    7 view A: 216,837 train rows, LightGBM 160 rounds, 9s
+fold 0 seed 2026 view A: 216,837 train rows, LightGBM 204 rounds, 11s
+fold 1 seed   42 view A: 215,209 train rows, LightGBM 178 rounds, 10s
+fold 1 seed    7 view A: 215,209 train rows, LightGBM 175 rounds, 10s
+fold 1 seed 2026 view A: 215,209 train rows, LightGBM 174 rounds, 11s
+fold 2 seed   42 view A: 222,873 train rows, LightGBM 191 rounds, 10s
+fold 2 seed    7 view A: 222,873 train rows, LightGBM 179 rounds, 10s
+fold 2 seed 2026 view A: 222,873 train rows, LightGBM 191 rounds, 11s
+fold 3 seed   42 view A: 185,371 train rows, LightGBM 167 rounds, 9s
+fold 3 seed    7 view A: 185,371 train rows, LightGBM 172 rounds, 9s
+fold 3 seed 2026 view A: 185,371 train rows, LightGBM 169 rounds, 10s
