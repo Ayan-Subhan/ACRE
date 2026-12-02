@@ -50,3 +50,14 @@ aad/archive/cicids2018/discriminator/*.joblib
 # weights and adversarial examples ignored, exactly as for the live artifacts ---
 aad/artifacts/superseded/*/models/
 aad/artifacts/superseded/*/adversarial/
+
+# --- acre/: the Gotham work (separated from aad/ on 2026-12-02), same policy as aad/ ---
+# extracted Gotham data (acre/scripts/11 and 21), saved model outputs and weights,
+# and the attacks' saved outputs; acre/artifacts/reports/ stays tracked
+acre/data/interim/*
+acre/data/processed/*
+acre/artifacts/models/*
+acre/artifacts/adversarial*/*
+# the demo cases' model inputs (acre/scripts/38_gotham_demo_cases.py; case 3 is 18 MB)
+acre/artifacts/demo/*_inputs.npz
+acre/artifacts/demo/*.log
