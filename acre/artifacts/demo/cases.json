@@ -1,0 +1,165 @@
+[
+ {
+  "case": 1,
+  "name": "Normal traffic",
+  "windows": 510,
+  "minutes": 120,
+  "attack_windows": 0,
+  "unit_windows": 0,
+  "rung4": {
+   "tp": 0,
+   "fn": 0,
+   "fp": 2,
+   "tn": 508,
+   "n": 510,
+   "accuracy": 0.996078431372549,
+   "recall": null,
+   "fpr": 0.00392156862745098,
+   "outcomes": {
+    "pass": 508,
+    "alert": 2,
+    "suspected evasion": 0
+   }
+  },
+  "rung4_unit_detected": 0,
+  "rung5_unit_detected": 0,
+  "source": "clean fold 0 test windows"
+ },
+ {
+  "case": 2,
+  "name": "Malicious traffic",
+  "windows": 1475,
+  "minutes": 205,
+  "attack_windows": 1065,
+  "unit_windows": 1065,
+  "rung4": {
+   "tp": 1029,
+   "fn": 36,
+   "fp": 13,
+   "tn": 397,
+   "n": 1475,
+   "accuracy": 0.9667796610169491,
+   "recall": 0.9661971830985916,
+   "fpr": 0.03170731707317073,
+   "outcomes": {
+    "pass": 433,
+    "alert": 993,
+    "suspected evasion": 49
+   }
+  },
+  "rung4_unit_detected": 1029,
+  "rung5_unit_detected": 1013,
+  "source": "clean fold 0 test windows"
+ },
+ {
+  "case": 3,
+  "name": "Realizable traffic",
+  "windows": 7427,
+  "minutes": 1876,
+  "attack_windows": 6398,
+  "unit_windows": 6398,
+  "rung4": {
+   "tp": 5682,
+   "fn": 716,
+   "fp": 32,
+   "tn": 997,
+   "n": 7427,
+   "accuracy": 0.8992863875050492,
+   "recall": 0.8880900281337918,
+   "fpr": 0.031098153547133137,
+   "outcomes": {
+    "pass": 1713,
+    "alert": 5658,
+    "suspected evasion": 56
+   }
+  },
+  "rung4_unit_detected": 5682,
+  "rung5_unit_detected": 5453,
+  "source": "scripts/33 sweep setting pad0_slow20_split0 (20x slower)",
+  "inputs": {
+   "flow_rows": 3606115,
+   "sequences": 333720,
+   "graph_nodes": 48485,
+   "changed_devices": [
+    "iotsim-air-quality-1",
+    "iotsim-combined-cycle-1"
+   ]
+  }
+ },
+ {
+  "case": 4,
+  "name": "Realizable adversarial traffic",
+  "windows": 190,
+  "minutes": 79,
+  "attack_windows": 146,
+  "unit_windows": 138,
+  "rung4": {
+   "tp": 144,
+   "fn": 2,
+   "fp": 3,
+   "tn": 41,
+   "n": 190,
+   "accuracy": 0.9736842105263158,
+   "recall": 0.9863013698630136,
+   "fpr": 0.06818181818181818,
+   "outcomes": {
+    "pass": 43,
+    "alert": 136,
+    "suspected evasion": 11
+   }
+  },
+  "rung4_unit_detected": 136,
+  "rung5_unit_detected": 138,
+  "source": "scripts/35 tier 2 edit fold0_seed42_merlin_C2_split16_rung4_sweep, no cover",
+  "packets_added": 0,
+  "packets_held": 0,
+  "max_delay_s": 0.0,
+  "inputs": {
+   "flow_rows": 15564,
+   "sequences": 10381,
+   "graph_nodes": 42505,
+   "changed_devices": [
+    "iotsim-air-quality-1",
+    "iotsim-combined-cycle-1"
+   ]
+  }
+ },
+ {
+  "case": 5,
+  "name": "C2 traffic that evaded",
+  "windows": 364,
+  "minutes": 87,
+  "attack_windows": 150,
+  "unit_windows": 142,
+  "rung4": {
+   "tp": 7,
+   "fn": 143,
+   "fp": 4,
+   "tn": 210,
+   "n": 364,
+   "accuracy": 0.5961538461538461,
+   "recall": 0.04666666666666667,
+   "fpr": 0.018691588785046728,
+   "outcomes": {
+    "pass": 353,
+    "alert": 7,
+    "suspected evasion": 4
+   }
+  },
+  "rung4_unit_detected": 0,
+  "rung5_unit_detected": 142,
+  "source": "scripts/37: hold C2 during floods, 40 long-lived DNS/NTP cover flows per host",
+  "packets_added": 12640,
+  "packets_held": 4055,
+  "max_delay_s": 461.6,
+  "inputs": {
+   "flow_rows": 21541,
+   "sequences": 10186,
+   "graph_nodes": 42679,
+   "changed_devices": [
+    "iotsim-air-quality-1",
+    "iotsim-combined-cycle-1"
+   ]
+  }
+ }
+]
