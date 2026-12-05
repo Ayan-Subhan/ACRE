@@ -6,6 +6,11 @@ the exact file and line where it is implemented, what it does, what makes its ou
 how it differs from what came before (the AAD paper, our IDS2018 reproduction, the ART library,
 the M4 plan), how it is tested, and what could be improved.
 
+**Against the base paper.** §4 sets M4's adversary beside the one in the paper M4 extends, Verma et
+al. [1]: what that paper's adversary is (from its own sections, equations and figures), a
+side-by-side table, why M4's adversary is different, and which of the paper's conclusions change.
+Each component entry in §2 also notes what the paper does at that point (**Base paper**).
+
 Line numbers refer to commit `9901d7a` (branch `m4-realizable`, 2026-10-10). Paths are relative to
 `aad/` unless they start with `supplementary-CIC/`, which is CIC's material at the repository root
 (git-ignored; see the README, setup step 2b). Numbered references in square brackets, such as [3],
@@ -37,7 +42,7 @@ are listed in §8.
    - 2.18 [Audit, tuning and summary scripts](#218-audit-tuning-and-summary-scripts)
    - 2.19 [Tests](#219-tests)
 3. [What makes the attacks realizable, and where that stops](#3-what-makes-the-attacks-realizable-and-where-that-stops)
-4. [How M4 differs from what came before](#4-how-m4-differs-from-what-came-before)
+4. [The base paper's adversary, and why M4's is different](#4-the-base-papers-adversary-and-why-m4s-is-different)
 5. [Results in one table](#5-results-in-one-table)
 6. [Possible improvements](#6-possible-improvements)
 7. [Reproducing M4](#7-reproducing-m4)
@@ -123,6 +128,9 @@ Each entry has the same parts: **what**, **where**, **how**, **why it is realiza
 - **Why correct.** Calibrated on validation only; test only measures it (test FPR 1.93–1.96%).
 - **Differs from.** M2 and our IDS2018 reproduction used argmax (0.5). M4 judges every evasion at
   these thresholds.
+- **Base paper.** Reports accuracy, precision, recall, F1, loss and a "success rate" (§V-C,
+  Eq. 21), never a false-positive rate or an operating point. A defense that flags 4% of benign
+  traffic and one that flags 0.1% look the same in those metrics.
 - **Tested by.** `tests/test_evaluate.py:15` (budget met and tight), `:25` (ties at a saturated
   softmax).
 - **Improve.** One **pipeline-wide** budget: the OR-ensemble at 2% per member flags 3.27%, plus the
@@ -189,8 +197,14 @@ Each entry has the same parts: **what**, **where**, **how**, **why it is realiza
   protocol or the flags its attack needs; connection lifetime follows from how it manages its
   connections (§2.4).
 - **Differs from.** The plan had flags as "set-fractions" (they are 0/1), `IAT` as a delay knob
-  (dropped), and only specs A/B. The AAD paper and our IDS2018 phase 3 have no spec at all: every
-  feature is free within [0, 1].
+  (dropped), and only specs A/B. Our IDS2018 phase 3 had no spec at all: every feature was free
+  within [0, 1].
+- **Base paper.** No domain constraint is specified or applied: the generator moves every feature
+  inside an ε-ball (Eqs. 6, 10). The paper says its inbound analyzer helps the generator produce
+  examples that resemble real attacks (§IV-D), but gives no rule for how. Its related work cites a
+  set of traffic-domain constraints, covering feature mutability, value ranges, dependencies and
+  distributions (its ref. [29]; [15] here), without adopting them. `realism.yaml` is that missing
+  piece, made specific to CICIoT2023's extractor.
 - **Tested by.** `tests/test_realizable.py:67` (all 46 raw columns classified), `:72` (duplicate
   class rejected), `:79` (unclassified feature rejected), `:88` (floors by category).
   Measured against the data by `scripts/03a_audit_realism.py` → `artifacts/reports/realism_audit.md`.
@@ -245,6 +259,9 @@ Each entry has the same parts: **what**, **where**, **how**, **why it is realiza
 - **Differs from.** ART clips each feature to a fixed box [7]. P is relative to each row's own
   original, couples columns, and depends on the row's category (floors). Constrained-attack
   frameworks [9] express such constraints generically; P encodes this extractor's semantics.
+- **Base paper.** The only projection is the clip back into the ε-ball around the original
+  (Eq. 6 for BIM, Eq. 10 for PGD), plus ART's clip to the input range. Neither knows that a column
+  is a count, a flag, or a function of other columns.
 - **Tested by.** `tests/test_realizable.py:108` (fixed points), `:115` (idempotent), `:125`
   (immutables), `:134` (flow-age per spec), `:155` (monotone clamps, floors, TTL), `:174` (extractor
   invariants), `:188` (derived), `:200` (guard refuses an unprojected row), `:283` (NaN is never
@@ -294,6 +311,10 @@ Each entry has the same parts: **what**, **where**, **how**, **why it is realiza
   re-judged by the deployed softmax models and the real validator (`03b:106`).
 - **Differs from.** ART attacks optimise cross-entropy on the softmax [7]. Phase 3 ran DeepFool on
   logits only. Compiling made the suite **69–134× faster** with identical results (§2.18).
+- **Base paper.** J is the cross-entropy loss of *one* model (Eqs. 1, 8; §V-A), and each example is
+  crafted against one classifier: 4 methods × 3 models × 5,000 = 60,000 (§V-B). An example built
+  against the MLP is never required to fool the CNN or the LSTM, although the deployed EIDS takes
+  the OR of all three (Eq. 20).
 - **Improve.** An APGD-style adaptive step size with momentum [11] instead of fixed signed steps.
   A loss that minimises attacker cost once evasion is reached (today: stop at first success).
 
@@ -307,6 +328,10 @@ Each entry has the same parts: **what**, **where**, **how**, **why it is realiza
 - **Why realizable.** Every iterate is a P fixed point.
 - **Differs from.** PGD [4] in ART projects onto an L∞ ball. Here the feasible set is the realism
   spec and there is no ε: distance is reported as attacker *cost* instead.
+- **Base paper.** PGD with a random start in the ε-ball and signed steps (Eqs. 7–10), where ε exists
+  to keep the change imperceptible (§III-B, §III-C). That is an image-domain notion: no one inspects
+  a feature vector by eye. What limits a traffic attacker is whether it can send the packets and
+  whether they still attack, which is what the realism spec and the floors encode.
 - **Tested by.** `tests/test_attacks_realizable.py:88`, `:149` (restarts only add successes).
 - **Improve.** It treats coupled columns independently within their bounds (an upper bound,
   §2.7). A cost-aware variant would report the cheapest evasion, not the first found.
@@ -317,6 +342,9 @@ Each entry has the same parts: **what**, **where**, **how**, **why it is realiza
 - **Where.** `attacks.py:236` (`_prim_run`), `:256` (`prim_pgd`).
 - **How.** Signed step of 5% of each θ range, clipped to the box; 10 restarts from uniform θ.
 - **Why realizable.** Output = g(θ), a P fixed point.
+- **Base paper.** No counterpart: every paper attack moves feature values directly. An attack stated
+  as actions ("pad 40 bytes, TTL +20, 30% slower, connections twice as long") is what a packet-level
+  check (M7) can verify, and what a defender can recognise.
 - **Tested by.** `tests/test_attacks_realizable.py:96`, `:149`.
 - **Improve.** θ has only 4 dimensions, so a grid or CMA-ES search per row is cheap and immune to
   the local optima that restarts had to fix.
@@ -334,6 +362,11 @@ Each entry has the same parts: **what**, **where**, **how**, **why it is realiza
 - **Why realizable.** Same projection as above; the soft penalty only shapes the search.
 - **Differs from.** The plan's per-row binary search on λ. The full ladder cost 27–55 min per cell
   for 0–2 extra rows, because a penalty cannot help rows that never fooled the models.
+- **Base paper.** No attacker knows the validator or the discriminator exists: examples are crafted
+  against undefended models and then fed to the defenses (§IV-C, §V-D). The paper claims stronger
+  resistance to adaptive attackers than prior defenses (§I) without evaluating one, and itself
+  notes that the validator is only an initial check that white-box attackers may find easier to get
+  past (§IV-A). This attacker tests exactly that.
 - **Tested by.** `tests/test_attacks_realizable.py:107` (an unaware attack trips the validator; the
   ladder fixes it); `tests/test_validator_soft.py:53` (zero penalty ⇔ hard pass).
 - **Result.** The validator stops 6–14% of model-fooling rows; the aware attacker wins a third of
@@ -348,6 +381,8 @@ Each entry has the same parts: **what**, **where**, **how**, **why it is realiza
   attacker calibrates its own thresholds the same way); judged on real models at `03b:106` via
   `target_names`.
 - **Why realizable.** Same P and g.
+- **Base paper.** Defines a grey-box attacker (partial knowledge of the model and data, §I), but
+  evaluates only white-box attacks.
 - **Improve.** The surrogates share architecture and recipe with the real models: a strong grey
   box. A weaker one (another architecture, other data) would bound transferability from below.
   An ensemble of surrogates usually transfers better.
@@ -363,6 +398,9 @@ Each entry has the same parts: **what**, **where**, **how**, **why it is realiza
 - **Differs from.** Decision-based attacks such as the Boundary attack [8] walk along the decision
   boundary in input space. This one searches the 4-dimensional physical action space, which keeps
   it realizable and cheap.
+- **Base paper.** Its introduction describes this attacker: one that probes the NIDS and adjusts
+  its perturbation from the feedback until it gets through (§I). It is never evaluated. M4 runs
+  it against the whole gate (validator and all three models).
 - **Tested by.** `tests/test_attacks_realizable.py:121`.
 - **Improve.** Use the remaining queries smarter (boundary-following in θ space, or CMA-ES), and
   report evasion against the query budget (curves at 10/100/1000).
@@ -376,6 +414,9 @@ Each entry has the same parts: **what**, **where**, **how**, **why it is realiza
 - **How.** Per set: share of rows that are not P fixed points; evasion and pass-and-evade before
   and after projection, on rows the model detected clean.
 - **Result.** 82–100% unrealizable; PGD vs CNN 99.85% → 2.4/6.1/10.8% (A/B/C).
+- **Base paper.** These are the paper's own four methods (§III-A–D), generated with ART (§V-A) the
+  way its §V-B describes. Table IV-c is therefore a direct test of the paper's adversary: what is
+  left of it once it has to be traffic.
 - **Improve.** Also project *during* the ART attack (a projected-ART baseline), to separate "ART's
   direction was wrong" from "ART's last step was not projected".
 
@@ -390,6 +431,10 @@ Each entry has the same parts: **what**, **where**, **how**, **why it is realiza
   denominators across categories.
 - **Differs from.** Phase 3: 5,000 random attack rows (`generate.py:51`), including rows the model
   already missed.
+- **Base paper.** 5,000 samples per method per model (§V-B, Table II) from two days of
+  CSE-CIC-IDS2018, whose attack rows are mostly one flood. In our reproduction ~99.6% of the 5,000
+  source rows were DoS-Hulk, so behaviour per attack type could not be measured. M4's per-category
+  draw is what reveals that floods and stealthy attacks behave completely differently (§5).
 - **Tested by.** `tests/test_attacks_realizable.py:131`, `:143`.
 
 ### 2.17 The driver: 03b
@@ -457,21 +502,121 @@ read "realizable in feature space under the stated spec".
 
 ---
 
-## 4. How M4 differs from what came before
+## 4. The base paper's adversary, and why M4's is different
 
-| aspect | our reproduction of the AAD paper [1] (IDS2018, phases 3–4; `archive/cicids2018/`) | M4 |
+The base paper is Verma et al. [1]. Citations below are to its sections (§), equations (Eq.) and
+figures (Fig.). "Our reproduction" is phases 1–7 on CSE-CIC-IDS2018
+(`archive/cicids2018/README.md`), which re-implemented the paper's pipeline before M1 and
+reproduced its pattern of results.
+
+### 4.1 What the base paper's adversary is
+
+| aspect | what the paper does | where |
 | --- | --- | --- |
-| attack space | all features, L∞ ball ε = 0.1 in [0, 1] (`config/attacks.yaml`) | the realism spec; no ε, cost reported instead |
-| realizability | none; IDS2018 rows had 7.4 packets, 0.37 flags | every row a P fixed point; floors enforced |
-| attacker knowledge | white box against one model | white / grey / black box; single model and the whole ensemble |
-| defense awareness | none | validator-aware (λ ladder through the soft validator) |
-| loss | softmax cross-entropy (ART) | logit margin to the calibrated threshold, worst member |
-| operating point | argmax | 2% val-FPR threshold per model |
-| source rows | 5,000 random attack rows | 900 per category, all detected by all three models |
-| reporting | one evasion number per cell | per category, per window population, 95% intervals, attacker cost |
-| result | up to 100% evasion; the validator stops ~all | ≤ 13.6% after repair; 39% / 15% / 10% (white / black / grey, spec C); the validator stops 6–14% |
+| threat model | white box as the primary threat: full knowledge of architecture, parameters and training data; the motivating case is an insider in an IoT network | §I |
+| other attackers | black box (learns the system through queries and feedback) and grey box are defined, not evaluated | §I |
+| methods | FGSM, BIM, PGD, DeepFool, generated with ART | §III-A–D, §V-A |
+| what is changed | every component of the feature vector: one signed-gradient step of size ε (FGSM), repeated small steps clipped to the ε-ball (BIM, PGD), or the minimal step across the linearised boundary (DeepFool) | Eqs. 1–15 |
+| constraint | stay in the ε-ball so the change remains small and imperceptible | Eqs. 6, 10 |
+| realism | the inbound analyzer is said to inform the generator so that examples resemble real attacks; no rule is given | §IV-D |
+| target | one classifier at a time: 5,000 examples per method per model (MLP, CNN, LSTM), 60,000 in total | §V-B, Table II |
+| data | two days of CSE-CIC-IDS2018 [16] (enterprise traffic), five attack types | §V-B, Table I |
+| knowledge of the defense | none: examples are crafted against undefended models, then used to train the discriminator and the EIDS and to evaluate them | §IV-C, §V-D |
+| metrics | accuracy, precision, recall, F1, loss, and a "success rate" (Eq. 21) | §V-C |
 
-**Against the M4 plan** (full list in `m4-realizable-attacks.md` §13): spec C added; spec A freezes
+**The paper's headline numbers** (all on that one pool of examples):
+- undefended models under attack: accuracy MLP 24.95%, CNN 49.76%, LSTM 4.89% (Fig. 3); attack
+  success rates 75.05%, 49.88%, 95.11% (Fig. 4);
+- the Random-Forest discriminator: 100% accuracy, precision, recall and F1 (Fig. 5);
+- the EIDS: attack success PGD 62.76% → 0.01%, BIM 63.06% → 0.01%, DeepFool 68.27% → 65.82%,
+  FGSM 99.30% → 95.96% (Fig. 6).
+
+### 4.2 Side by side
+
+| | base paper's adversary [1] | M4's adversary |
+| --- | --- | --- |
+| what it may change | every feature, by up to ε | only what a sender controls: packet sizes, TTL, sending rate, connection lifetime (`config/realism.yaml`, §2.5) |
+| direction of change | any (± ε) | per column: up only (padding), down only (throttling), free (TTL), scaled within bounds (connections), never (protocol, flags) |
+| coupled features | moved independently | recomputed together: `Srate = Rate`, `Tot sum`, `Magnitue`, `Min ≤ AVG ≤ Max` (`constraints.py:252-290`) |
+| does the attack still work? | not checked | functional floors (a flood keeps ≥ 50% of its rate), checked on every saved row (`03b:111`) |
+| could a capture produce the row? | not checked; our reproduction's rows included fractional packet counts such as 7.4 | every saved row is a fixed point of P (`03b:110`) |
+| size of the change | L∞ ε (image-style imperceptibility) | no ε; physical cost per row: bytes added, rate lost, TTL change, connection lifetime (`primitives.py:118`) |
+| target | one model | one model *and* all three at once, the deployed OR rule (`attacks.py:121`) |
+| knows the defense | no | validator-aware through its differentiable twin (`attacks.py:288`); discriminator-aware in M5 |
+| knowledge tiers evaluated | white box | white, grey (own surrogate models), black (allow/stop answers only) |
+| loss | cross-entropy of one model | margin to the deployed threshold of the worst member (`attacks.py:112-150`) |
+| success judged by | that model's prediction | every deployed model at its calibrated threshold *and* the real validator (`03b:106`) |
+| which rows | 5,000 per method and model, mostly one flood type | 900 per category, all detected by all three models; split by window population (`attacks.py:405-413`) |
+| uncertainty | none reported | 95% bootstrap intervals (`evaluate.py:123`) |
+| data | CSE-CIC-IDS2018, enterprise [16] | CICIoT2023, IoT [2] |
+
+### 4.3 Why this adversary is different, and why that matters
+
+1. **It is bound by what traffic can be.** The ε-ball comes from images, where every pixel can take
+   any value and "small" means "invisible". A NIDS feature vector is computed from packets; most of
+   its coordinates are counts, flags, protocol indicators or functions of each other, and an
+   attacker can move them only through the packets it sends. **Measured:** 82–100% of every
+   paper-style (ART) set is not realizable (Table IV-c, §2.15). In our reproduction the validator
+   caught every paper-style example through integrality alone, so in deployed order the
+   discriminator and the EIDS never saw one. The paper's defense results are results against inputs
+   that cannot occur.
+2. **"Imperceptible" is the wrong limit for traffic.** No one looks at feature vectors. What limits
+   a real attacker is whether the traffic can be sent and still does its job. M4 replaces ε with the
+   realism spec and the functional floors, and reports cost in bytes, rate and lifetime instead of a
+   norm.
+3. **It attacks the deployed system, not one model.** The paper crafts each example against one
+   undefended classifier, then evaluates the defenses on that fixed pool. M4's ensemble attacks
+   must fool MLP, CNN and LSTM together at their deployed thresholds; the adaptive variant must also
+   pass the real validator. Our reproduction showed why this matters: the paper-style EIDS held
+   73–100% against single-model attacks only because perturbations did not carry over between
+   members, and fixed-pool adversarial training left the hardened MLP and LSTM at 0% against a fresh
+   attack on their own weights.
+4. **It knows the defense exists.** The paper claims resistance to adaptive attackers (§I) but
+   evaluates none, and itself expects the validator to be the easiest stage for a white-box attacker
+   to get past (§IV-A). M4's validator-aware attacker optimises through the validator's
+   differentiable twin; M5 does the same for the discriminator.
+5. **It is evaluated beyond white box.** The paper motivates black- and grey-box attackers (§I) but
+   tests neither. M4's realizable attack survives both: with only allow/stop answers it still gets
+   15% of detected attacks through (spec C), and examples crafted on the attacker's own models carry
+   over to the real ones on 9.6%.
+6. **It is measured where attack types differ.** The paper's pool is dominated by one flood type.
+   M4 samples every category equally and splits results by the extractor's window size, which is
+   where the result lives: floods at most 5.7%, the stealthy 10-packet categories 17.6–66.4%
+   (spec C).
+7. **It finds a different weakness.** The paper's adversary nudges every feature a little; the
+   paper's defenses (feature-range rules, a forest trained on such nudges) catch exactly that
+   signature. M4's adversary finds that the models rely on per-connection running totals and evades
+   by spreading traffic over short connections (90–98% of spec C wins). That is a weakness in what
+   the features measure, which neither ε-ball attacks nor defenses trained on them can reveal.
+
+### 4.4 Which of the paper's conclusions change
+
+| claim | base paper [1] | what M4 (and our reproduction) show |
+| --- | --- | --- |
+| the NIDS collapses under attack | accuracy falls to 4.89–49.76% (Fig. 3) | true only for rows that cannot exist; repaired into traffic, ART evasion is ≤ 13.6% (Table IV-c) |
+| the validator is a useful first filter | it screens out adversarial inputs before detection (§IV-A, §V-D) | against paper-style rows it catches everything, through integrality; against realizable rows it stops only 6–14% of those that fool the models (§2.12) |
+| the discriminator detects adversarial inputs | 100% (Fig. 5) | 100% only on attack families it was trained on; a held-out DeepFool was caught 2.85% in our reproduction; realizable attacks: M5 |
+| the EIDS restores robustness | PGD and BIM success fall to 0.01% (Fig. 6) | measured on the same fixed pool; a fresh attack on hardened weights left MLP and LSTM at 0% in our reproduction; realizable ensemble attacks already evade on 22–40% before hardening (spec C); hardened EIDS vs realizable attacks: M6 |
+| overall | AAD substantially mitigates white-box attacks (Abstract, §VI) | the framework was tested against an adversary that cannot exist; against one that can, 0.6–40% of detected attacks get through, depending on what the attacker knows and how much it controls its connections, concentrated in the stealthy categories |
+
+### 4.5 What is not directly comparable
+
+- **Different data.** The paper uses CSE-CIC-IDS2018 [16]; M4 uses CICIoT2023 [2]. Percentages do
+  not map one-to-one. Our IDS2018 reproduction (same data as the paper, same pipeline) is the
+  bridge: it reproduced the paper's pattern and exposed the integrality and fixed-pool effects
+  above.
+- **Different metric.** The paper defines "success rate" (Eq. 21) as the share of adversarial
+  samples a model flags as harmful, but Figs. 4 and 6 use the same name for the *attack's* success.
+  M4 reports evasion of rows the models *detected* before the attack, with intervals.
+- **M4 is the attack side.** The paper's discriminator and adversarially trained EIDS have not yet
+  faced the realizable adversary; that is M5 and M6. §4.4 states what the paper's evaluation can and
+  cannot show, not yet how its full defense fares.
+- **The paper's ε** is not given in its running text (its tables may give it); our reproduction used
+  ε = 0.1 on MinMax-scaled features (`config/attacks.yaml`).
+
+### 4.6 Against the M4 plan
+
+Full list in `m4-realizable-attacks.md` §13. Spec C added; spec A freezes
 `Rate`; a λ ladder replaces the binary search; 10 restarts; compiled steps; discriminator-aware
 attacks moved to M5; one TensorFlow implementation of P instead of a numpy twin;
 `fig_cost_vs_evasion.png` **not produced** (the costs are in Table IV-d §7 as a table).
@@ -494,6 +639,16 @@ Pass-and-evade % on the test split (6,300 rows), 95% intervals in `table4d_tiers
 10-packet population (Recon, Spoofing, Web, BruteForce) in spec C: 17.6–66.4%. 100-packet
 population (floods, VulnerabilityScan): 0.1–9.7%. Lever: 90–98% of spec C wins shorten
 connections. The validator stops 6–14% of model-fooling rows.
+
+**Beside the base paper** (different data and metrics; see §4.5):
+
+| | base paper [1], unconstrained white box, IDS2018 | M4, realizable, CICIoT2023 |
+| --- | --- | --- |
+| attack success on undefended models | 49.88–95.11% per model (Fig. 4) | ART after repair: ≤ 13.6% per model (Table IV-c) |
+| against the whole ensemble | not evaluated | 3.1–22.4% (physical knobs), 7.2–40.4% (feature space), specs A–C |
+| validator's share | stops ~all paper-style rows (our reproduction, integrality) | stops 6–14% of model-fooling rows |
+| black / grey box | not evaluated | up to 15.1% / 9.6% (spec C) |
+| after the paper's EIDS | PGD/BIM 0.01%, DeepFool 65.82%, FGSM 95.96% (Fig. 6, same pool) | M6 |
 
 ---
 
@@ -609,3 +764,8 @@ From `aad/`, with the venv (all CPU; times on a Ryzen 5 8400F):
     Deep Neural Networks," *CVPR*, 2016.
 14. F. Tramèr, A. Kurakin, N. Papernot, I. Goodfellow, D. Boneh, P. McDaniel, "Ensemble
     Adversarial Training: Attacks and Defenses," *ICLR*, 2018.
+15. Alhussien et al., "Constraining Adversarial Attacks on Network Intrusion Detection Systems:
+    Transferability and Defense Analysis," *IEEE Transactions on Network and Service Management*,
+    21(3):2751–2772, 2024. (Cited as ref. [29] in the base paper [1].)
+16. I. Sharafaldin, A. H. Lashkari, A. A. Ghorbani, "Toward Generating a New Intrusion Detection
+    Dataset and Intrusion Traffic Characterization," *ICISSP*, 2018. (CSE-CIC-IDS2018)

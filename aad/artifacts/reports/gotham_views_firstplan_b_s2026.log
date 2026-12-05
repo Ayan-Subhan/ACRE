@@ -1,0 +1,4 @@
+fold 0 seed 2026 view B: 169,716 train sequences, Transformer 74,050 weights, 14 epochs, 3241s
+fold 1 seed 2026 view B: 164,546 train sequences, Transformer 74,050 weights, 23 epochs, 3916s
+fold 2 seed 2026 view B: 174,095 train sequences, Transformer 74,050 weights, 35 epochs, 4669s
+fold 3 seed 2026 view B: 135,896 train sequences, Transformer 74,050 weights, 27 epochs, 1593s

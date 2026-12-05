@@ -1,0 +1,44 @@
+C2 appears on 6 device(s): building-monitor-1, combined-cycle-1, combined-cycle-10, domotic-monitor-1, ip-camera-museum-1, ip-camera-street-1
+
+benign windows restricted to those same devices, so the comparison is not 
+measuring one set of devices against another.
+
+                           windows   c2  benign
+device                                         
+iotsim-building-monitor-1     1947  219    1728
+iotsim-combined-cycle-1        472  222     250
+iotsim-combined-cycle-10       263   14     249
+iotsim-domotic-monitor-1      2457   14    2443
+iotsim-ip-camera-museum-1     1008  205     803
+iotsim-ip-camera-street-1     1233   16    1217
+
+total: 690 C2 against 6,690 benign
+
+=== single features, on the rows where each is defined ===
+feature           defined    C2 median  benign median     AUC
+pkts_out           100.0%       26.000          5.000   0.750
+bytes_out          100.0%    9,583.000        312.000   0.724
+gap_mean_s          16.0%        1.352          2.051   0.372
+gap_cv              16.0%        1.406          1.407   0.508
+n_dsts             100.0%        1.000          1.000   0.581
+n_dports           100.0%        1.000          2.000   0.434
+flows_started      100.0%        0.000          0.000   0.482
+syn_out            100.0%        0.000          0.000   0.507
+syn_share          100.0%        0.000          0.000   0.506
+ipt_mean_s          69.1%        1.802          1.815   0.537
+ipt_n              100.0%       25.000          4.000   0.750
+ipt_cv              69.1%        2.273          1.412   0.612
+
+=== feature sets, leave-one-device-out ===
+the worst fold is the number that matters: the detector has to work on a
+device it has not seen, so an average hides the one device it fails on
+
+  set                               pooled   mean  worst   per-fold
+  volume only                        0.850  0.915  0.616   0.62 0.92 0.98 0.98 0.99 1.00
+  flow-start gaps only               0.201  0.535  0.375   0.38 0.47 0.50 0.50 0.68 0.69
+  ipt_cv only (pure regularity)      0.844  0.841  0.736   0.74 0.78 0.82 0.84 0.90 0.96
+  both CVs (gap_cv + ipt_cv)         0.768  0.803  0.640   0.64 0.68 0.85 0.86 0.86 0.93
+  fan-out only                       0.671  0.822  0.487   0.49 0.71 0.88 0.93 0.93 0.99
+  regularity + fan-out, no volume    0.937  0.945  0.799   0.80 0.91 0.97 0.99 1.00 1.00
+  all minus volume and ipt rate      0.919  0.939  0.746   0.75 0.94 0.97 0.99 1.00 1.00
+  everything                         0.942  0.970  0.888   0.89 0.94 0.99 1.00 1.00 1.00
