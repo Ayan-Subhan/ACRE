@@ -10,6 +10,10 @@ The framework under study (AAD) is three gates in front of an intrusion detector
 flow -> [rule-based validator] -> [Random-Forest adversarial discriminator] -> [EIDS: MLP v CNN v LSTM] -> allow
 ```
 
+> **Folder split (2026-12-02).** This folder holds the AAD work only: CICIoT2023 M0–M4 and the
+> IDS2018 archive. The Gotham work (the LightGBM / Transformer / GNN ladder and the attacks on it)
+> moved to [`../acre/`](../acre/README.md), with its own package `acre`; neither folder imports the other.
+
 **Status.** The CSE-CIC-IDS2018 reproduction (phases 1–7) is complete and archived
 in [`archive/cicids2018/`](archive/cicids2018/README.md). The project is now moving
 to the IoT dataset **CICIoT2023**, following the approved plan
@@ -128,14 +132,13 @@ tests, reads the cache and takes about a minute. `--rescan` forces a fresh read.
 > records two findings and how they read against M2/M4: CICIoT2023 is an **IP-layer** capture with no
 > IoT application protocol (MQTT/CoAP/Zigbee/…) below IP, and its labels are good enough for the
 > binary/category task we use (the stealthy-category recall gap is genuine, not benign contamination).
+> [`docs/novel-iot-attacks-catalog.md`](docs/novel-iot-attacks-catalog.md) catalogs candidate
+> IoT-relevant / novel attacks for adding beyond the base-paper reproduction.
 
 > **Next phase (2026-11-08).** M5–M8 on AAD are **on hold** pending supervisor approval. The project
 > is moving to a multi-view pipeline on Gotham 2025, with AAD kept as the baseline;
-> [`docs/gotham-implementation-plan.md`](docs/gotham-implementation-plan.md) is the engineering plan
+> [`../acre/docs/gotham-implementation-plan.md`](../acre/docs/gotham-implementation-plan.md) is the engineering plan
 > (phases 1–3 run on the released captures; the live testbed needs a Linux host with KVM).
-> Status and results of the five-rung ladder on Gotham: [`docs/gotham-progress.md`](docs/gotham-progress.md)
-> (short record), [`docs/gotham-walkthrough.md`](docs/gotham-walkthrough.md) (guided path with code and
-> result citations), and [`REPLICATE.md`](REPLICATE.md) (how to rerun each result).
 
 ## Phase 1 (M1) in one paragraph
 

@@ -1,0 +1,55 @@
+/* Design tokens. Brand colours from the Educature template (teal #20827F, navy #283367,
+   Montserrat + Roboto). Chart and status colours are validated with the dataviz palette script. */
+:root {
+  /* brand */
+  --teal: #20827f;
+  --teal-hover: #17615f;
+  --teal-deep: #1a6b68;
+  --teal-tint: #e6f2f1;
+  --navy: #283367;
+  --terminal: #1c2347;
+  --terminal-line: #262e58;
+
+  /* surfaces and ink */
+  --paper: #ffffff;
+  --surface: #f5f7f7;
+  --border: #e3e7e8;
+  --ink: #222222;
+  --ink-2: #4a4f55;
+  --muted: #5f6368;
+
+  /* status: marks */
+  --ok: #2e9a62;
+  --alert: #c8402f;
+  --evade: #d2a21c;
+  /* status: text on white */
+  --ok-ink: #1d6e45;
+  --alert-ink: #a8321f;
+  --evade-ink: #7f5d08;
+  /* status: text on the terminal */
+  --ok-term: #6fd39b;
+  --alert-term: #ff8a7a;
+  --evade-term: #f3c95a;
+  --missed-term: #c9cfe8;
+
+  /* chart series (validated: lightness, chroma, CVD, contrast) */
+  --series-1: #12968f;
+  --series-2: #5163c2;
+  --grid: #eceff0;
+
+  /* type */
+  --font-head: "Montserrat", system-ui, sans-serif;
+  --font-body: "Roboto", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  /* shape and space */
+  --radius: 6px;
+  --radius-lg: 10px;
+  --header-h: 68px;
+  --shadow-pop: 0 18px 48px rgba(28, 35, 71, 0.18), 0 2px 6px rgba(28, 35, 71, 0.08);
+
+  /* motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --t-fast: 160ms;
+  --t-med: 260ms;
+}

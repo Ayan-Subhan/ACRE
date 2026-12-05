@@ -61,7 +61,10 @@ def as_logits(model: keras.Model) -> keras.Model:
 
 
 def wrap(
-    model: keras.Model, n_features: int, from_logits: bool = False
+    model: keras.Model,
+    n_features: int | None = None,
+    from_logits: bool = False,
+    input_shape: tuple[int, ...] | None = None,
 ) -> TensorFlowV2Classifier:
     """Wrap a compiled Keras model as an ART white-box classifier.
 
@@ -69,6 +72,12 @@ def wrap(
     ends in a softmax or emits raw logits. Getting this pair wrong is silent:
     the attack still runs and still produces output, it just climbs the wrong
     surface.
+
+    The CICIoT2023 models take a flat ``(n_features,)`` input, and that is the
+    default. A model whose input is genuinely not flat (Gotham's view B
+    Transformer reads ``(32, 9)`` packet tokens) passes ``input_shape``
+    explicitly; the check is then against that shape, so a flat model wrapped by
+    mistake with a reshaped input still fails loudly.
     """
     out_shape = model.output_shape[-1]
     if out_shape != N_CLASSES:
@@ -77,16 +86,24 @@ def wrap(
             "attacks need a probability vector; a single sigmoid gives DeepFool "
             "nothing to work with."
         )
-    if model.input_shape[1:] != (n_features,):
-        raise ValueError(
-            f"{model.name} takes {model.input_shape[1:]}, expected ({n_features},). "
-            "CNN and LSTM must reshape inside the graph, not at the caller."
-        )
+    if input_shape is None:
+        if n_features is None:
+            raise ValueError("give n_features for a flat model, or input_shape")
+        if model.input_shape[1:] != (n_features,):
+            raise ValueError(
+                f"{model.name} takes {model.input_shape[1:]}, expected ({n_features},). "
+                "CNN and LSTM must reshape inside the graph, not at the caller."
+            )
+        shape = (n_features,)
+    else:
+        shape = tuple(int(d) for d in input_shape)
+        if tuple(model.input_shape[1:]) != shape:
+            raise ValueError(f"{model.name} takes {model.input_shape[1:]}, expected {shape}")
 
     return TensorFlowV2Classifier(
         model=model,
         nb_classes=N_CLASSES,
-        input_shape=(n_features,),
+        input_shape=shape,
         # Matches what phase 2 compiled with (from_logits=False on a softmax).
         loss_object=keras.losses.CategoricalCrossentropy(from_logits=from_logits),
         clip_values=CLIP_VALUES,
