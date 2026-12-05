@@ -1,0 +1,35 @@
+budget alpha = 1%   features = 9
+
+device                              benign    fit    cal   test
+iotsim-domotic-monitor-1             2,443  1,221    610    612
+iotsim-air-quality-1                 2,095  1,047    523    525
+iotsim-building-monitor-1            1,728    864    432    432
+iotsim-building-monitor-2              512    256    128    128
+iotsim-ip-camera-street-1            1,217    608    304    305
+iotsim-ip-camera-museum-1              803    401    200    202
+iotsim-predictive-maintenance-1        511    255    127    129
+
+fitting one scorer per calibrating device ...
+
+=== achieved false-alarm rate, percent, budget 1% ===
+rows = device the threshold was calibrated on
+cols = device it was applied to (diagonal = that device's held-out test)
+
+                          domotic-monitor-1  air-quality-1  building-monitor-1  building-monitor-2  ip-camera-street-1  ip-camera-museum-1  predictive-maintenance-1
+domotic-monitor-1                      0.33           1.00                1.85                2.34                0.00                0.00                     24.85
+air-quality-1                          0.70           0.38                0.12                0.00                0.00                0.00                      0.00
+building-monitor-1                     1.31           1.19                0.23                1.37                0.00                0.00                      8.61
+building-monitor-2                     1.68           1.43                1.10                1.56                0.00                0.00                     23.87
+ip-camera-street-1                    71.26          69.59               51.50               47.66                0.33                0.62                     24.85
+ip-camera-museum-1                    22.10          21.38               17.13               22.66                0.41                0.00                      0.00
+predictive-maintenance-1               0.78           1.15                0.12                0.39                0.00                0.00                      0.78
+
+diagonal (same device, held out): mean 0.51%  min 0.00%  max 1.56%
+off-diagonal (transferred):      mean 10.07%  min 0.00%  max 71.26%
+
+off-diagonal pairs within +/-50% of the budget: 23.8%
+off-diagonal pairs above 5x the budget:        28.6%
+off-diagonal pairs below 0.2x the budget:      35.7%
+
+same-family control, iotsim-building-monitor-1 -> iotsim-building-monitor-2: 1.37%
+the reverse,          iotsim-building-monitor-2 -> iotsim-building-monitor-1: 1.10%

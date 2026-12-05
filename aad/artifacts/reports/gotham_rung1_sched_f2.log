@@ -1,0 +1,195 @@
+42,505 windows, 56 features, seeds [42, 7, 2026], folds [2]
+
+Epoch 27: ReduceLROnPlateau reducing learning rate to 0.0005000000237487257.
+
+Epoch 46: ReduceLROnPlateau reducing learning rate to 0.0002500000118743628.
+
+Epoch 53: ReduceLROnPlateau reducing learning rate to 0.0001250000059371814.
+Restoring model weights from the end of the best epoch: 39.
+Epoch 54: early stopping
+
+Epoch 17: ReduceLROnPlateau reducing learning rate to 0.0005000000237487257.
+
+Epoch 29: ReduceLROnPlateau reducing learning rate to 0.0002500000118743628.
+
+Epoch 42: ReduceLROnPlateau reducing learning rate to 0.0001250000059371814.
+
+Epoch 50: ReduceLROnPlateau reducing learning rate to 6.25000029685907e-05.
+
+Epoch 57: ReduceLROnPlateau reducing learning rate to 3.125000148429535e-05.
+Restoring model weights from the end of the best epoch: 43.
+Epoch 58: early stopping
+
+Epoch 18: ReduceLROnPlateau reducing learning rate to 0.0005000000237487257.
+
+Epoch 36: ReduceLROnPlateau reducing learning rate to 0.0002500000118743628.
+
+Epoch 51: ReduceLROnPlateau reducing learning rate to 0.0001250000059371814.
+
+Epoch 58: ReduceLROnPlateau reducing learning rate to 6.25000029685907e-05.
+Restoring model weights from the end of the best epoch: 44.
+Epoch 59: early stopping
+fold 2 seed   42: OR argmax bal.acc 96.30 recall 99.69 FPR 7.08 | at 1% budget recall 99.79 FPR 1.14 | 767s
+
+Epoch 30: ReduceLROnPlateau reducing learning rate to 0.0005000000237487257.
+
+Epoch 38: ReduceLROnPlateau reducing learning rate to 0.0002500000118743628.
+
+Epoch 58: ReduceLROnPlateau reducing learning rate to 0.0001250000059371814.
+
+Epoch 79: ReduceLROnPlateau reducing learning rate to 6.25000029685907e-05.
+
+Epoch 86: ReduceLROnPlateau reducing learning rate to 3.125000148429535e-05.
+Restoring model weights from the end of the best epoch: 72.
+Epoch 87: early stopping
+
+Epoch 28: ReduceLROnPlateau reducing learning rate to 0.0005000000237487257.
+
+Epoch 37: ReduceLROnPlateau reducing learning rate to 0.0002500000118743628.
+
+Epoch 44: ReduceLROnPlateau reducing learning rate to 0.0001250000059371814.
+Restoring model weights from the end of the best epoch: 30.
+Epoch 45: early stopping
+
+Epoch 19: ReduceLROnPlateau reducing learning rate to 0.0005000000237487257.
+
+Epoch 45: ReduceLROnPlateau reducing learning rate to 0.0002500000118743628.
+
+Epoch 60: ReduceLROnPlateau reducing learning rate to 0.0001250000059371814.
+
+Epoch 87: ReduceLROnPlateau reducing learning rate to 6.25000029685907e-05.
+
+Epoch 94: ReduceLROnPlateau reducing learning rate to 3.125000148429535e-05.
+Restoring model weights from the end of the best epoch: 80.
+Epoch 95: early stopping
+fold 2 seed    7: OR argmax bal.acc 98.60 recall 99.59 FPR 2.38 | at 1% budget recall 99.48 FPR 0.76 | 1056s
+
+Epoch 27: ReduceLROnPlateau reducing learning rate to 0.0005000000237487257.
+
+Epoch 43: ReduceLROnPlateau reducing learning rate to 0.0002500000118743628.
+
+Epoch 54: ReduceLROnPlateau reducing learning rate to 0.0001250000059371814.
+
+Epoch 61: ReduceLROnPlateau reducing learning rate to 6.25000029685907e-05.
+Restoring model weights from the end of the best epoch: 47.
+Epoch 62: early stopping
+
+Epoch 16: ReduceLROnPlateau reducing learning rate to 0.0005000000237487257.
+
+Epoch 29: ReduceLROnPlateau reducing learning rate to 0.0002500000118743628.
+
+Epoch 43: ReduceLROnPlateau reducing learning rate to 0.0001250000059371814.
+
+Epoch 50: ReduceLROnPlateau reducing learning rate to 6.25000029685907e-05.
+
+Epoch 63: ReduceLROnPlateau reducing learning rate to 3.125000148429535e-05.
+
+Epoch 70: ReduceLROnPlateau reducing learning rate to 1.5625000742147677e-05.
+Restoring model weights from the end of the best epoch: 56.
+Epoch 71: early stopping
+
+Epoch 31: ReduceLROnPlateau reducing learning rate to 0.0005000000237487257.
+
+Epoch 38: ReduceLROnPlateau reducing learning rate to 0.0002500000118743628.
+Restoring model weights from the end of the best epoch: 24.
+Epoch 39: early stopping
+fold 2 seed 2026: OR argmax bal.acc 95.97 recall 99.69 FPR 7.75 | at 1% budget recall 99.90 FPR 0.74 | 683s
+
+# Gotham, ladder rung 1: AAD's detector as published
+
+42,505 windows, 56 features in one shared vector, 4 device-held-out folds, seeds [42, 7, 2026]. All figures are percentages on held-out devices.
+
+Schedule: batch 64, up to 200 epochs, early-stopping patience 15. Median gradient steps before early stopping: MLP 25854, CNN 24186, LSTM 24603.
+
+## As published: argmax per model, then OR
+
+Pooled over the four folds (each window tested once), mean over seeds:
+
+| model    |   balanced_accuracy |   recall |   fpr |   sd_bal_acc |
+|:---------|--------------------:|---------:|------:|-------------:|
+| MLP      |               99.59 |    99.48 |  0.31 |         0.1  |
+| CNN      |               99.51 |    99.14 |  0.12 |         0.19 |
+| LSTM     |               90.75 |    87.17 |  5.68 |         5.45 |
+| OR       |               96.96 |    99.65 |  5.74 |         1.17 |
+| OR_NOVEL |               95.19 |    99.51 |  9.13 |         1.87 |
+
+Per fold (mean over seeds), with the worst and best fold:
+
+| model   | metric            |   mean_of_folds |   worst_fold |   best_fold |   sd_over_seeds |
+|:--------|:------------------|----------------:|-------------:|------------:|----------------:|
+| MLP     | balanced_accuracy |           99.59 |        99.59 |       99.59 |            0.1  |
+| MLP     | recall            |           99.48 |        99.48 |       99.48 |            0.08 |
+| MLP     | fpr               |            0.31 |         0.31 |        0.31 |            0.15 |
+| CNN     | balanced_accuracy |           99.51 |        99.51 |       99.51 |            0.19 |
+| CNN     | recall            |           99.14 |        99.14 |       99.14 |            0.34 |
+| CNN     | fpr               |            0.12 |         0.12 |        0.12 |            0.03 |
+| LSTM    | balanced_accuracy |           90.75 |        90.75 |       90.75 |            5.45 |
+| LSTM    | recall            |           87.17 |        87.17 |       87.17 |            8.59 |
+| LSTM    | fpr               |            5.68 |         5.68 |        5.68 |            2.39 |
+| OR      | balanced_accuracy |           96.96 |        96.96 |       96.96 |            1.17 |
+| OR      | recall            |           99.65 |        99.65 |       99.65 |            0.05 |
+| OR      | fpr               |            5.74 |         5.74 |        5.74 |            2.39 |
+
+Recall per attack class, OR fusion:
+
+| model   | metric              |   mean_of_folds |   worst_fold |   best_fold |   sd_over_seeds |
+|:--------|:--------------------|----------------:|-------------:|------------:|----------------:|
+| OR      | recall_Recon        |          100    |       100    |      100    |            0    |
+| OR      | recall_C2           |           98.63 |        98.63 |       98.63 |            0    |
+| OR      | recall_BruteForce   |          100    |       100    |      100    |            0    |
+| OR      | recall_DDoS         |          100    |       100    |      100    |            0    |
+| OR      | recall_ToolTransfer |           96.97 |        96.97 |       96.97 |            4.29 |
+
+OR fusion per fold, mean over seeds:
+
+|   fold |   balanced_accuracy |   recall |   fpr |   recall_Recon |   recall_C2 |   recall_BruteForce |   recall_DDoS |   recall_ToolTransfer |
+|-------:|--------------------:|---------:|------:|---------------:|------------:|--------------------:|--------------:|----------------------:|
+|      2 |               96.96 |    99.65 |  5.74 |            100 |       98.63 |                 100 |           100 |                 96.97 |
+
+## Budgeted: OR held to a 1% false-alarm budget on validation
+
+Pooled over the four folds (each window tested once), mean over seeds:
+
+| model    |   balanced_accuracy |   recall |   fpr |   sd_bal_acc |
+|:---------|--------------------:|---------:|------:|-------------:|
+| MLP      |               99.6  |    99.55 |  0.35 |         0.09 |
+| CNN      |               99.58 |    99.41 |  0.24 |         0.17 |
+| LSTM     |               83.16 |    66.87 |  0.55 |         9.4  |
+| OR       |               99.42 |    99.72 |  0.88 |         0.11 |
+| OR_NOVEL |               99.12 |    99.61 |  1.37 |         0.17 |
+
+Per fold (mean over seeds), with the worst and best fold:
+
+| model   | metric            |   mean_of_folds |   worst_fold |   best_fold |   sd_over_seeds |
+|:--------|:------------------|----------------:|-------------:|------------:|----------------:|
+| MLP     | balanced_accuracy |           99.6  |        99.6  |       99.6  |            0.09 |
+| MLP     | recall            |           99.55 |        99.55 |       99.55 |            0.18 |
+| MLP     | fpr               |            0.35 |         0.35 |        0.35 |            0.06 |
+| CNN     | balanced_accuracy |           99.58 |        99.58 |       99.58 |            0.17 |
+| CNN     | recall            |           99.41 |        99.41 |       99.41 |            0.4  |
+| CNN     | fpr               |            0.24 |         0.24 |        0.24 |            0.06 |
+| LSTM    | balanced_accuracy |           83.16 |        83.16 |       83.16 |            9.4  |
+| LSTM    | recall            |           66.87 |        66.87 |       66.87 |           18.91 |
+| LSTM    | fpr               |            0.55 |         0.55 |        0.55 |            0.18 |
+| OR      | balanced_accuracy |           99.42 |        99.42 |       99.42 |            0.11 |
+| OR      | recall            |           99.72 |        99.72 |       99.72 |            0.18 |
+| OR      | fpr               |            0.88 |         0.88 |        0.88 |            0.19 |
+
+Recall per attack class, OR fusion:
+
+| model   | metric              |   mean_of_folds |   worst_fold |   best_fold |   sd_over_seeds |
+|:--------|:--------------------|----------------:|-------------:|------------:|----------------:|
+| OR      | recall_Recon        |          100    |       100    |      100    |            0    |
+| OR      | recall_C2           |           98.93 |        98.93 |       98.93 |            0.57 |
+| OR      | recall_BruteForce   |          100    |       100    |      100    |            0    |
+| OR      | recall_DDoS         |          100    |       100    |      100    |            0    |
+| OR      | recall_ToolTransfer |           96.97 |        96.97 |       96.97 |            4.29 |
+
+OR fusion per fold, mean over seeds:
+
+|   fold |   balanced_accuracy |   recall |   fpr |   recall_Recon |   recall_C2 |   recall_BruteForce |   recall_DDoS |   recall_ToolTransfer |
+|-------:|--------------------:|---------:|------:|---------------:|------------:|--------------------:|--------------:|----------------------:|
+|      2 |               99.42 |    99.72 |  0.88 |            100 |       98.93 |                 100 |           100 |                 96.97 |
+
+Model fitting took 2506 s in total on CPU.
+

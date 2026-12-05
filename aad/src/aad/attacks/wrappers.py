@@ -11,7 +11,10 @@ of getting this wrong produces plausible-looking numbers rather than an error:
   the training gradients.
 * **Same input space.** All three models take a flat ``(n_features,)`` input and
   reshape internally, so ``input_shape`` is the same for MLP, CNN and LSTM and
-  the perturbation lives in one 68-dimensional domain for every model.
+  the perturbation lives in one ``n_features``-dimensional domain for every model.
+  The count is deliberately not written out here: it was 68 under CICIDS2018 and is
+  36 under CICIoT2023, and ``wrap`` below takes it as an argument and raises if the
+  model disagrees.
 * **Same value range.** Phase 1 MinMax-scaled and clipped features to [0,1], so
   ``clip_values=(0,1)`` is the true domain boundary, not an arbitrary choice.
   If the two disagree, eps stops meaning "fraction of the feature's range".

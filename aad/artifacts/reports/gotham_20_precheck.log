@@ -1,0 +1,72 @@
+=== CHECK 1a. packet count, CSV rows against PCAP IP packets, 78 devices ===
+  exact match 38   CSV short of PCAP 36 (by 4,238 packets, max 440)   CSV longer than PCAP 4
+  iotsim-combined-cycle-1            CSV  5,974,887  PCAP  5,836,886  extra  138,001   own + 1 prefix sibling(s) = 5,975,835  (EXPLAINS IT)
+  iotsim-cooler-motor-1              CSV    157,310  PCAP     22,479  extra  134,831   own + 6 prefix sibling(s) = 157,310  (EXPLAINS IT)
+  iotsim-predictive-maintenance-1    CSV    137,502  PCAP     13,736  extra  123,766   own + 6 prefix sibling(s) = 137,502  (EXPLAINS IT)
+  iotsim-hydraulic-system-1          CSV     17,432  PCAP      2,648  extra   14,784   own + 6 prefix sibling(s) = 18,426  (does not explain it)
+
+=== CHECK 1b/1c. bytes and flow count on the round-trip devices ===
+
+--- round trip: iotsim-air-quality-1 ---
+  packets: CSV 55,052   PCAP IP 55,070   in flows 55,070   difference CSV-PCAP -18
+  bytes:   CSV frame.len 4,161,540   extractor ip.len + 14/pkt 4,162,538   ratio 0.999760
+        scenario  csv_packets  flows_per_capture  flows_strict_120s  extractor_flows  pcap_minus_csv_pkts  extractor_minus_csv_flows
+          benign         1728                534                537              540                    6                          6
+       mirai-dos         3181                973                981              982                    9                          9
+ mirai-infection        49078               1402               1417             1405                    3                          3
+network-scanning         1065                354                354              354                    0                          0
+  flow count: PASS, between one flow per five-tuple per capture and the strict 120 s split, allowing one flow per packet the CSV lacks
+
+--- round trip: iotsim-city-power-1 ---
+  packets: CSV 1,516,431   PCAP IP 1,516,431   in flows 1,516,431   difference CSV-PCAP +0
+  bytes:   CSV frame.len 512,760,288   extractor ip.len + 14/pkt 512,760,288   ratio 1.000000
+        scenario  csv_packets  flows_per_capture  flows_strict_120s  extractor_flows  pcap_minus_csv_pkts  extractor_minus_csv_flows
+          benign          474                236                237              236                    0                          0
+          merlin        34915              15172              15173            15172                    0                          0
+       mirai-dos      1431855             878258             878262           878260                    0                          2
+ mirai-infection        48279               1049               1058             1049                    0                          0
+network-scanning          908                313                313              313                    0                          0
+  flow count: PASS, between one flow per five-tuple per capture and the strict 120 s split, allowing one flow per packet the CSV lacks
+
+=== CHECK 2. label sanity: packets per raw label per scenario ===
+                                                            flows  packets
+scenario          label_raw                label                          
+benign            (no CSV row)             Unlabelled        4166     4166
+                  Benign                   Benign           46559  5615441
+coap-amplificator (no CSV row)             Unlabelled          64       64
+                  Benign                   Benign              67      134
+                  CoAP Amplification       Amplification        1   274837
+                  UDP Scan                 Recon             2183     4242
+                  Unknown                  Unknown              1       18
+merlin            (no CSV row)             Unlabelled         179      179
+                  Benign                   Benign            1126  1443547
+                  Merlin C&C Communication C2                   3    29356
+                  Merlin ICMP Flooding     DDoS                 6    57580
+                  Merlin TCP Flooding      DDoS             60000   120000
+                  Merlin UDP Flooding      DDoS             29996    29996
+mirai-dos         (no CSV row)             Unlabelled         195      195
+                  Benign                   Benign            2856  2194428
+                  Mirai C&C Communication  C2                   3     1074
+                  Mirai GRE Flooding       DDoS           5890074  5911401
+                  Mirai TCP Flooding       DDoS           4766124  6548173
+                  Mirai UDP Flooding       DDoS           3155297  8897895
+mirai-infection   (no CSV row)             Unlabelled         284      284
+                  Benign                   Benign            2594  2471784
+                  C&C Communication        C2                  13      438
+                  File Download            ToolTransfer         5     5986
+                  Ingress Tool Transfer    ToolTransfer         8    18381
+                  Reporting                C2                  48      386
+                  TCP Scan                 Recon            41166   631764
+                  Telnet Brute Force       BruteForce        3146   201527
+network-scanning  Benign                   Benign             269   257052
+                  Unknown                  Unknown           2283     6809
+
+  benign share of packets per scenario:
+    benign                99.93%  of    5,619,607 packets
+    coap-amplificator      0.05%  of      279,295 packets
+    merlin                85.89%  of    1,680,658 packets
+    mirai-dos              9.32%  of   23,553,166 packets
+    mirai-infection       74.22%  of    3,330,550 packets
+    network-scanning      97.42%  of      263,861 packets
+
+  distinct raw labels: 19 (18 in the label map, plus the no-CSV-row marker if present)

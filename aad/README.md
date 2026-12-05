@@ -21,7 +21,7 @@ to the IoT dataset **CICIoT2023**, following the approved plan
 | **M1** | **CICIoT2023 data pipeline + leakage probe** | **done — see [`docs/m1-data-pipeline.md`](docs/m1-data-pipeline.md)** |
 | M2 | baseline NIDS (MLP, CNN, LSTM) on CICIoT2023 | done — re-trained 2026-10-09 on 36 features (no `IAT`, `Number`, `Weight`) on CPU: balanced acc. 95.17 / 95.12 / 94.39%, FPR 1.83–2.95% (99% target not met; the Random Forest reference scored 95.40% on 38 features, level with the networks) — see [`docs/m2-baselines.md`](docs/m2-baselines.md) |
 | M3 | validator redesign for window-mean features | done — re-run on 36 features: benign FPR 1.01%; ≤ 0.04% of any unconstrained attack set passes the gate and fools its model; distribution family carries it — see [`docs/m3-validator.md`](docs/m3-validator.md) |
-| M4 | realizable, defense-adaptive attack generator | done — ART attacks are 82–100% unrealizable and evade ≤ 13.6% once repaired; realizable attackers get 39% (white box) / 15% (black box) of detected attacks past all three models and the validator, mostly by splitting traffic over short connections; floods stay ≤ 5%; results for three flow-age specs — see [`docs/m4-realizable-attacks.md`](docs/m4-realizable-attacks.md) |
+| M4 | realizable, defense-adaptive attack generator | done — ART attacks are 82–100% unrealizable and evade ≤ 13.6% once repaired; realizable attackers get 39% (white box) / 15% (black box) of detected attacks past all three models and the validator, mostly by splitting traffic over short connections; floods stay ≤ 5.7%; results for three flow-age specs — see [`docs/m4-realizable-attacks.md`](docs/m4-realizable-attacks.md) |
 | **M5** | **discriminator changes + arms race** | **next** |
 | M6 | adversarial training (fixed pool + in-loop Madry) | planned |
 | M7 | packet-level (PCAP) realizability spot-check | planned |
@@ -123,6 +123,19 @@ tests, reads the cache and takes about a minute. `--rescan` forces a fresh read.
 > dropped at the scan (`config/data.yaml: drop_columns`); see
 > [`docs/ciciot2023-features.md`](docs/ciciot2023-features.md) for how CICIoT2023's features were
 > produced. Earlier results are archived in `artifacts/superseded/{39,38}features/`.
+
+> **Dataset notes (2026-10-20).** [`docs/ciciot2023-label-quality.md`](docs/ciciot2023-label-quality.md)
+> records two findings and how they read against M2/M4: CICIoT2023 is an **IP-layer** capture with no
+> IoT application protocol (MQTT/CoAP/Zigbee/…) below IP, and its labels are good enough for the
+> binary/category task we use (the stealthy-category recall gap is genuine, not benign contamination).
+
+> **Next phase (2026-11-08).** M5–M8 on AAD are **on hold** pending supervisor approval. The project
+> is moving to a multi-view pipeline on Gotham 2025, with AAD kept as the baseline;
+> [`docs/gotham-implementation-plan.md`](docs/gotham-implementation-plan.md) is the engineering plan
+> (phases 1–3 run on the released captures; the live testbed needs a Linux host with KVM).
+> Status and results of the five-rung ladder on Gotham: [`docs/gotham-progress.md`](docs/gotham-progress.md)
+> (short record), [`docs/gotham-walkthrough.md`](docs/gotham-walkthrough.md) (guided path with code and
+> result citations), and [`REPLICATE.md`](REPLICATE.md) (how to rerun each result).
 
 ## Phase 1 (M1) in one paragraph
 

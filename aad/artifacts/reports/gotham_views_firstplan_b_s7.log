@@ -1,0 +1,4 @@
+fold 0 seed    7 view B: 169,769 train sequences, Transformer 74,050 weights, 21 epochs, 4619s
+fold 1 seed    7 view B: 164,444 train sequences, Transformer 74,050 weights, 22 epochs, 3349s
+fold 2 seed    7 view B: 174,137 train sequences, Transformer 74,050 weights, 11 epochs, 1625s
+fold 3 seed    7 view B: 135,816 train sequences, Transformer 74,050 weights, 13 epochs, 1498s

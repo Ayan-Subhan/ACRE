@@ -1,0 +1,54 @@
+78 device(s)
+
+=== labels across every device ===
+  DDoS               13,901,497   99.23%
+  Benign                 53,471    0.38%
+  Recon                  43,349    0.31%
+  Unlabelled              4,888    0.03%
+  BruteForce              3,146    0.02%
+  Unknown                 2,284    0.02%
+  C2                         67    0.00%
+  ToolTransfer               13    0.00%
+  Amplification               1    0.00%
+
+flows              14,008,716
+sequences           2,305,308
+unmapped labels             0
+unlabelled flows        4,888  (0.03%, no CSV row matched)
+
+packets read       35,877,022
+  non-IP            1,149,885  (3.21%, nearly all ARP)
+  in flows         34,727,137
+
+label tier on flows: exact 99.96%  timestamp 0.00%  none 0.03%
+
+=== the same traffic at two units ===
+                  flows  flow_%  windows  window_%
+label                                             
+DDoS           13901497  99.235      144     0.331
+Benign            53471   0.382    38028    87.368
+Recon             43349   0.309     3288     7.554
+Unlabelled         4888   0.035      890     2.045
+BruteForce         3146   0.022      304     0.698
+Unknown            2284   0.016      129     0.296
+C2                   67   0.000      690     1.585
+ToolTransfer         13   0.000       51     0.117
+Amplification         1   0.000        2     0.005
+
+host windows           43,526   (322x fewer rows than flows)
+mixed windows             483   (1.11%, the only ones where the majority rule decides anything)
+label tier on windows: exact 97.68%  timestamp 0.28%  none 2.04%
+
+periodicity coverage (absent means not measurable, not zero):
+  gap_cv   measurable  15.68%   absent  84.32%   (needs 3 flow starts)
+  ipt_cv   measurable  60.62%   absent  39.38%   (needs 2 gaps)
+
+=== flows per scenario ===
+  mirai-dos              13,814,549
+  merlin                     91,310
+  benign                     50,725
+  mirai-infection            47,264
+  network-scanning            2,552
+  coap-amplificator           2,316
+
+all structural checks passed
