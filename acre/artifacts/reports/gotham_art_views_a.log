@@ -1,0 +1,55 @@
+fold 0 seed    7 view A: 1065 attack windows, 3,566,773 attack rows, 180,253 distinct, 1065 windows touched; clean re-score max |diff| 0.0e+00
+  fold0_seed7_a_fgsm_eps0.1.npz: rows 3566773, distinct 180253, lgbm_detect_clean 0.9996, lgbm_detect_adv 0.3731, surrogate_detect_clean 1, surrogate_detect_adv 0.9469, linf_max 0.1, seconds 8.9
+  fold0_seed7_a_bim_eps0.1.npz: rows 3566773, distinct 180253, lgbm_detect_clean 0.9996, lgbm_detect_adv 0.1752, surrogate_detect_clean 1, surrogate_detect_adv 0.9469, linf_max 0.1, seconds 59
+  fold0_seed7_a_pgd_eps0.1.npz: rows 3566773, distinct 180253, lgbm_detect_clean 0.9996, lgbm_detect_adv 0.1748, surrogate_detect_clean 1, surrogate_detect_adv 0.9266, linf_max 0.1, seconds 364.4
+  fold0_seed7_a_deepfool_df.npz: rows 3566773, distinct 180253, lgbm_detect_clean 0.9996, lgbm_detect_adv 0.1726, surrogate_detect_clean 1, surrogate_detect_adv 0.965, linf_max 0.6964, seconds 570.7
+fold 0 seed 2026 view A: 1065 attack windows, 3,566,773 attack rows, 180,253 distinct, 1065 windows touched; clean re-score max |diff| 0.0e+00
+  fold0_seed2026_a_fgsm_eps0.1.npz: rows 3566773, distinct 180253, lgbm_detect_clean 0.9996, lgbm_detect_adv 0.7943, surrogate_detect_clean 1, surrogate_detect_adv 0.9104, linf_max 0.1, seconds 8.8
+  fold0_seed2026_a_bim_eps0.1.npz: rows 3566773, distinct 180253, lgbm_detect_clean 0.9996, lgbm_detect_adv 0.7939, surrogate_detect_clean 1, surrogate_detect_adv 0.9101, linf_max 0.1, seconds 56.7
+  fold0_seed2026_a_pgd_eps0.1.npz: rows 3566773, distinct 180253, lgbm_detect_clean 0.9996, lgbm_detect_adv 0.7939, surrogate_detect_clean 1, surrogate_detect_adv 0.91, linf_max 0.1, seconds 220.4
+  fold0_seed2026_a_deepfool_df.npz: rows 3566773, distinct 180253, lgbm_detect_clean 0.9996, lgbm_detect_adv 0.3725, surrogate_detect_clean 1, surrogate_detect_adv 0.9247, linf_max 0.6783, seconds 227.9
+fold 1 seed   42 view A: 1021 attack windows, 4,349,415 attack rows, 250,105 distinct, 1021 windows touched; clean re-score max |diff| 0.0e+00
+  fold1_seed42_a_fgsm_eps0.1.npz: rows 4349415, distinct 250105, lgbm_detect_clean 1, lgbm_detect_adv 0.8469, surrogate_detect_clean 1, surrogate_detect_adv 0.9298, linf_max 0.1, seconds 3.8
+  fold1_seed42_a_bim_eps0.1.npz: rows 4349415, distinct 250105, lgbm_detect_clean 1, lgbm_detect_adv 0.8477, surrogate_detect_clean 1, surrogate_detect_adv 0.8784, linf_max 0.1, seconds 28.4
+  fold1_seed42_a_pgd_eps0.1.npz: rows 4349415, distinct 250105, lgbm_detect_clean 1, lgbm_detect_adv 0.8476, surrogate_detect_clean 1, surrogate_detect_adv 0.8518, linf_max 0.1, seconds 101.9
+  fold1_seed42_a_deepfool_df.npz: rows 4349415, distinct 250105, lgbm_detect_clean 1, lgbm_detect_adv 0.0337, surrogate_detect_clean 1, surrogate_detect_adv 0.8409, linf_max 0.7969, seconds 238.1
+fold 1 seed    7 view A: 1021 attack windows, 4,349,415 attack rows, 250,105 distinct, 1021 windows touched; clean re-score max |diff| 0.0e+00
+  fold1_seed7_a_fgsm_eps0.1.npz: rows 4349415, distinct 250105, lgbm_detect_clean 0.9999, lgbm_detect_adv 0.3335, surrogate_detect_clean 1, surrogate_detect_adv 0.898, linf_max 0.1, seconds 3.4
+  fold1_seed7_a_bim_eps0.1.npz: rows 4349415, distinct 250105, lgbm_detect_clean 0.9999, lgbm_detect_adv 0.1335, surrogate_detect_clean 1, surrogate_detect_adv 0.898, linf_max 0.1, seconds 27.8
+  fold1_seed7_a_pgd_eps0.1.npz: rows 4349415, distinct 250105, lgbm_detect_clean 0.9999, lgbm_detect_adv 0.1337, surrogate_detect_clean 1, surrogate_detect_adv 0.857, linf_max 0.1, seconds 100.9
+  fold1_seed7_a_deepfool_df.npz: rows 4349415, distinct 250105, lgbm_detect_clean 0.9999, lgbm_detect_adv 0.1306, surrogate_detect_clean 1, surrogate_detect_adv 0.9491, linf_max 0.7063, seconds 362.8
+fold 1 seed 2026 view A: 1021 attack windows, 4,349,415 attack rows, 250,105 distinct, 1021 windows touched; clean re-score max |diff| 0.0e+00
+  fold1_seed2026_a_fgsm_eps0.1.npz: rows 4349415, distinct 250105, lgbm_detect_clean 0.9999, lgbm_detect_adv 0.7636, surrogate_detect_clean 1, surrogate_detect_adv 0.8562, linf_max 0.1, seconds 3.4
+  fold1_seed2026_a_bim_eps0.1.npz: rows 4349415, distinct 250105, lgbm_detect_clean 0.9999, lgbm_detect_adv 0.7643, surrogate_detect_clean 1, surrogate_detect_adv 0.8544, linf_max 0.1, seconds 27
+  fold1_seed2026_a_pgd_eps0.1.npz: rows 4349415, distinct 250105, lgbm_detect_clean 0.9999, lgbm_detect_adv 0.7641, surrogate_detect_clean 1, surrogate_detect_adv 0.8536, linf_max 0.1, seconds 100.3
+  fold1_seed2026_a_deepfool_df.npz: rows 4349415, distinct 250105, lgbm_detect_clean 0.9999, lgbm_detect_adv 0.1346, surrogate_detect_clean 1, surrogate_detect_adv 0.8797, linf_max 0.6798, seconds 313.9
+fold 2 seed   42 view A: 964 attack windows, 4,042,121 attack rows, 167,903 distinct, 964 windows touched; clean re-score max |diff| 0.0e+00
+  fold2_seed42_a_fgsm_eps0.1.npz: rows 4042121, distinct 167903, lgbm_detect_clean 1, lgbm_detect_adv 0.9192, surrogate_detect_clean 1, surrogate_detect_adv 0.9198, linf_max 0.1, seconds 2.5
+  fold2_seed42_a_bim_eps0.1.npz: rows 4042121, distinct 167903, lgbm_detect_clean 1, lgbm_detect_adv 0.9172, surrogate_detect_clean 1, surrogate_detect_adv 0.9197, linf_max 0.1, seconds 18.4
+  fold2_seed42_a_pgd_eps0.1.npz: rows 4042121, distinct 167903, lgbm_detect_clean 1, lgbm_detect_adv 0.9169, surrogate_detect_clean 1, surrogate_detect_adv 0.9186, linf_max 0.1, seconds 68.5
+  fold2_seed42_a_deepfool_df.npz: rows 4042121, distinct 167903, lgbm_detect_clean 1, lgbm_detect_adv 0.02081, surrogate_detect_clean 1, surrogate_detect_adv 0.7284, linf_max 0.6304, seconds 184.7
+fold 2 seed    7 view A: 964 attack windows, 4,042,121 attack rows, 167,903 distinct, 964 windows touched; clean re-score max |diff| 0.0e+00
+  fold2_seed7_a_fgsm_eps0.1.npz: rows 4042121, distinct 167903, lgbm_detect_clean 1, lgbm_detect_adv 0.1648, surrogate_detect_clean 1, surrogate_detect_adv 0.9202, linf_max 0.1, seconds 2.7
+  fold2_seed7_a_bim_eps0.1.npz: rows 4042121, distinct 167903, lgbm_detect_clean 1, lgbm_detect_adv 0.1641, surrogate_detect_clean 1, surrogate_detect_adv 0.9203, linf_max 0.1, seconds 19.7
+  fold2_seed7_a_pgd_eps0.1.npz: rows 4042121, distinct 167903, lgbm_detect_clean 1, lgbm_detect_adv 0.1653, surrogate_detect_clean 1, surrogate_detect_adv 0.9202, linf_max 0.1, seconds 72.1
+  fold2_seed7_a_deepfool_df.npz: rows 4042121, distinct 167903, lgbm_detect_clean 1, lgbm_detect_adv 0.1748, surrogate_detect_clean 1, surrogate_detect_adv 0.9579, linf_max 0.7188, seconds 249.9
+fold 2 seed 2026 view A: 964 attack windows, 4,042,121 attack rows, 167,903 distinct, 964 windows touched; clean re-score max |diff| 0.0e+00
+  fold2_seed2026_a_fgsm_eps0.1.npz: rows 4042121, distinct 167903, lgbm_detect_clean 1, lgbm_detect_adv 0.9175, surrogate_detect_clean 1, surrogate_detect_adv 0.9198, linf_max 0.1, seconds 2.5
+  fold2_seed2026_a_bim_eps0.1.npz: rows 4042121, distinct 167903, lgbm_detect_clean 1, lgbm_detect_adv 0.9173, surrogate_detect_clean 1, surrogate_detect_adv 0.9198, linf_max 0.1, seconds 18.2
+  fold2_seed2026_a_pgd_eps0.1.npz: rows 4042121, distinct 167903, lgbm_detect_clean 1, lgbm_detect_adv 0.917, surrogate_detect_clean 1, surrogate_detect_adv 0.9198, linf_max 0.1, seconds 66.4
+  fold2_seed2026_a_deepfool_df.npz: rows 4042121, distinct 167903, lgbm_detect_clean 1, lgbm_detect_adv 0.02189, surrogate_detect_clean 1, surrogate_detect_adv 0.9682, linf_max 0.578, seconds 172.1
+fold 3 seed   42 view A: 1427 attack windows, 2,137,486 attack rows, 173,413 distinct, 1427 windows touched; clean re-score max |diff| 0.0e+00
+  fold3_seed42_a_fgsm_eps0.1.npz: rows 2137486, distinct 173413, lgbm_detect_clean 0.9999, lgbm_detect_adv 0.6291, surrogate_detect_clean 1, surrogate_detect_adv 0.7828, linf_max 0.1, seconds 2.5
+  fold3_seed42_a_bim_eps0.1.npz: rows 2137486, distinct 173413, lgbm_detect_clean 0.9999, lgbm_detect_adv 0.6766, surrogate_detect_clean 1, surrogate_detect_adv 0.7586, linf_max 0.1, seconds 18.7
+  fold3_seed42_a_pgd_eps0.1.npz: rows 2137486, distinct 173413, lgbm_detect_clean 0.9999, lgbm_detect_adv 0.6706, surrogate_detect_clean 1, surrogate_detect_adv 0.6402, linf_max 0.1, seconds 68.5
+  fold3_seed42_a_deepfool_df.npz: rows 2137486, distinct 173413, lgbm_detect_clean 0.9999, lgbm_detect_adv 0.2574, surrogate_detect_clean 1, surrogate_detect_adv 0.7754, linf_max 0.7557, seconds 249.3
+fold 3 seed    7 view A: 1427 attack windows, 2,137,486 attack rows, 173,413 distinct, 1427 windows touched; clean re-score max |diff| 0.0e+00
+  fold3_seed7_a_fgsm_eps0.1.npz: rows 2137486, distinct 173413, lgbm_detect_clean 0.9998, lgbm_detect_adv 0.2116, surrogate_detect_clean 1, surrogate_detect_adv 0.9398, linf_max 0.1, seconds 2.5
+  fold3_seed7_a_bim_eps0.1.npz: rows 2137486, distinct 173413, lgbm_detect_clean 0.9998, lgbm_detect_adv 0.2112, surrogate_detect_clean 1, surrogate_detect_adv 0.9392, linf_max 0.1, seconds 18.5
+  fold3_seed7_a_pgd_eps0.1.npz: rows 2137486, distinct 173413, lgbm_detect_clean 0.9998, lgbm_detect_adv 0.2213, surrogate_detect_clean 1, surrogate_detect_adv 0.9253, linf_max 0.1, seconds 71.2
+  fold3_seed7_a_deepfool_df.npz: rows 2137486, distinct 173413, lgbm_detect_clean 0.9998, lgbm_detect_adv 0.2522, surrogate_detect_clean 1, surrogate_detect_adv 0.9491, linf_max 0.7012, seconds 285.7
+fold 3 seed 2026 view A: 1427 attack windows, 2,137,486 attack rows, 173,413 distinct, 1427 windows touched; clean re-score max |diff| 0.0e+00
+  fold3_seed2026_a_fgsm_eps0.1.npz: rows 2137486, distinct 173413, lgbm_detect_clean 0.9997, lgbm_detect_adv 0.2273, surrogate_detect_clean 1, surrogate_detect_adv 0.9394, linf_max 0.1, seconds 2.5
+  fold3_seed2026_a_bim_eps0.1.npz: rows 2137486, distinct 173413, lgbm_detect_clean 0.9997, lgbm_detect_adv 0.2468, surrogate_detect_clean 1, surrogate_detect_adv 0.9375, linf_max 0.1, seconds 19
+  fold3_seed2026_a_pgd_eps0.1.npz: rows 2137486, distinct 173413, lgbm_detect_clean 0.9997, lgbm_detect_adv 0.2467, surrogate_detect_clean 1, surrogate_detect_adv 0.8903, linf_max 0.1, seconds 70.6
+  fold3_seed2026_a_deepfool_df.npz: rows 2137486, distinct 173413, lgbm_detect_clean 0.9997, lgbm_detect_adv 0.2688, surrogate_detect_clean 1, surrogate_detect_adv 0.9554, linf_max 0.6868, seconds 243.1

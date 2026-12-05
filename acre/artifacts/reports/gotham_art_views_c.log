@@ -1,0 +1,44 @@
+fold 0 seed    7 view C: 1065 attack nodes; clean re-score max |diff| 1.2e-07
+  fold0_seed7_c_fgsm_eps0.1.npz: nodes 1065, detect_clean 0.7634, detect_adv 0.4761, benign_test_nodes_moved 0.01333, benign_flagged_clean 0.006719, benign_flagged_adv 0.00661, linf_max 0.1, seconds 0.7
+  fold0_seed7_c_bim_eps0.1.npz: nodes 1065, detect_clean 0.7634, detect_adv 0.3343, benign_test_nodes_moved 0.01333, benign_flagged_clean 0.006719, benign_flagged_adv 0.00661, linf_max 0.1, seconds 1.7
+  fold0_seed7_c_pgd_eps0.1.npz: nodes 1065, detect_clean 0.7634, detect_adv 0.2282, benign_test_nodes_moved 0.01333, benign_flagged_clean 0.006719, benign_flagged_adv 0.00661, linf_max 0.1, seconds 5.9
+fold 0 seed 2026 view C: 1065 attack nodes; clean re-score max |diff| 1.2e-07
+  fold0_seed2026_c_fgsm_eps0.1.npz: nodes 1065, detect_clean 0.8216, detect_adv 0.4066, benign_test_nodes_moved 0.01355, benign_flagged_clean 0.0116, benign_flagged_adv 0.01127, linf_max 0.1, seconds 0.4
+  fold0_seed2026_c_bim_eps0.1.npz: nodes 1065, detect_clean 0.8216, detect_adv 0.3521, benign_test_nodes_moved 0.01355, benign_flagged_clean 0.0116, benign_flagged_adv 0.01127, linf_max 0.1, seconds 1.8
+  fold0_seed2026_c_pgd_eps0.1.npz: nodes 1065, detect_clean 0.8216, detect_adv 0.2742, benign_test_nodes_moved 0.01355, benign_flagged_clean 0.0116, benign_flagged_adv 0.01127, linf_max 0.1, seconds 5.9
+fold 1 seed   42 view C: 1021 attack nodes; clean re-score max |diff| 1.5e-07
+  fold1_seed42_c_fgsm_eps0.1.npz: nodes 1021, detect_clean 0.8452, detect_adv 0.7199, benign_test_nodes_moved 0.04256, benign_flagged_clean 0.008181, benign_flagged_adv 0.007146, linf_max 0.1, seconds 0.4
+  fold1_seed42_c_bim_eps0.1.npz: nodes 1021, detect_clean 0.8452, detect_adv 0.6121, benign_test_nodes_moved 0.04256, benign_flagged_clean 0.008181, benign_flagged_adv 0.006628, linf_max 0.1, seconds 1.6
+  fold1_seed42_c_pgd_eps0.1.npz: nodes 1021, detect_clean 0.8452, detect_adv 0.5534, benign_test_nodes_moved 0.04256, benign_flagged_clean 0.008181, benign_flagged_adv 0.006732, linf_max 0.1, seconds 5.6
+fold 1 seed    7 view C: 1021 attack nodes; clean re-score max |diff| 1.8e-07
+  fold1_seed7_c_fgsm_eps0.1.npz: nodes 1021, detect_clean 0.8737, detect_adv 0.666, benign_test_nodes_moved 0.04256, benign_flagged_clean 0.007249, benign_flagged_adv 0.005903, linf_max 0.1, seconds 0.4
+  fold1_seed7_c_bim_eps0.1.npz: nodes 1021, detect_clean 0.8737, detect_adv 0.6024, benign_test_nodes_moved 0.04256, benign_flagged_clean 0.007249, benign_flagged_adv 0.005696, linf_max 0.1, seconds 1.7
+  fold1_seed7_c_pgd_eps0.1.npz: nodes 1021, detect_clean 0.8737, detect_adv 0.5387, benign_test_nodes_moved 0.04256, benign_flagged_clean 0.007249, benign_flagged_adv 0.005489, linf_max 0.1, seconds 5.8
+fold 1 seed 2026 view C: 1021 attack nodes; clean re-score max |diff| 1.2e-07
+  fold1_seed2026_c_fgsm_eps0.1.npz: nodes 1021, detect_clean 0.8511, detect_adv 0.7542, benign_test_nodes_moved 0.04256, benign_flagged_clean 0.01346, benign_flagged_adv 0.01181, linf_max 0.1, seconds 0.5
+  fold1_seed2026_c_bim_eps0.1.npz: nodes 1021, detect_clean 0.8511, detect_adv 0.7326, benign_test_nodes_moved 0.04256, benign_flagged_clean 0.01346, benign_flagged_adv 0.0115, linf_max 0.1, seconds 1.6
+  fold1_seed2026_c_pgd_eps0.1.npz: nodes 1021, detect_clean 0.8511, detect_adv 0.7032, benign_test_nodes_moved 0.04256, benign_flagged_clean 0.01346, benign_flagged_adv 0.0115, linf_max 0.1, seconds 5.8
+fold 2 seed   42 view C: 964 attack nodes; clean re-score max |diff| 1.2e-07
+  fold2_seed42_c_fgsm_eps0.1.npz: nodes 964, detect_clean 0.8174, detect_adv 0.6867, benign_test_nodes_moved 0.01871, benign_flagged_clean 0.003456, benign_flagged_adv 0.003218, linf_max 0.1, seconds 0.4
+  fold2_seed42_c_bim_eps0.1.npz: nodes 964, detect_clean 0.8174, detect_adv 0.6598, benign_test_nodes_moved 0.01871, benign_flagged_clean 0.003456, benign_flagged_adv 0.003099, linf_max 0.1, seconds 1.6
+  fold2_seed42_c_pgd_eps0.1.npz: nodes 964, detect_clean 0.8174, detect_adv 0.6349, benign_test_nodes_moved 0.01871, benign_flagged_clean 0.003456, benign_flagged_adv 0.003099, linf_max 0.1, seconds 5.8
+fold 2 seed    7 view C: 964 attack nodes; clean re-score max |diff| 1.8e-07
+  fold2_seed7_c_fgsm_eps0.1.npz: nodes 964, detect_clean 0.8112, detect_adv 0.6349, benign_test_nodes_moved 0.01871, benign_flagged_clean 0.003218, benign_flagged_adv 0.003099, linf_max 0.1, seconds 0.4
+  fold2_seed7_c_bim_eps0.1.npz: nodes 964, detect_clean 0.8112, detect_adv 0.5685, benign_test_nodes_moved 0.01871, benign_flagged_clean 0.003218, benign_flagged_adv 0.003099, linf_max 0.1, seconds 1.6
+  fold2_seed7_c_pgd_eps0.1.npz: nodes 964, detect_clean 0.8112, detect_adv 0.5332, benign_test_nodes_moved 0.01871, benign_flagged_clean 0.003218, benign_flagged_adv 0.003099, linf_max 0.1, seconds 5.9
+fold 2 seed 2026 view C: 964 attack nodes; clean re-score max |diff| 1.2e-07
+  fold2_seed2026_c_fgsm_eps0.1.npz: nodes 964, detect_clean 0.7988, detect_adv 0.6494, benign_test_nodes_moved 0.01871, benign_flagged_clean 0.003099, benign_flagged_adv 0.00298, linf_max 0.1, seconds 0.5
+  fold2_seed2026_c_bim_eps0.1.npz: nodes 964, detect_clean 0.7988, detect_adv 0.612, benign_test_nodes_moved 0.01871, benign_flagged_clean 0.003099, benign_flagged_adv 0.00298, linf_max 0.1, seconds 1.7
+  fold2_seed2026_c_pgd_eps0.1.npz: nodes 964, detect_clean 0.7988, detect_adv 0.5861, benign_test_nodes_moved 0.01871, benign_flagged_clean 0.003099, benign_flagged_adv 0.00298, linf_max 0.1, seconds 6
+fold 3 seed   42 view C: 1427 attack nodes; clean re-score max |diff| 1.2e-07
+  fold3_seed42_c_fgsm_eps0.1.npz: nodes 1427, detect_clean 0.9965, detect_adv 0.8423, benign_test_nodes_moved 0.01906, benign_flagged_clean 0.03487, benign_flagged_adv 0.03394, linf_max 0.1, seconds 0.4
+  fold3_seed42_c_bim_eps0.1.npz: nodes 1427, detect_clean 0.9965, detect_adv 0.7218, benign_test_nodes_moved 0.01906, benign_flagged_clean 0.03487, benign_flagged_adv 0.03366, linf_max 0.1, seconds 1.7
+  fold3_seed42_c_pgd_eps0.1.npz: nodes 1427, detect_clean 0.9965, detect_adv 0.6966, benign_test_nodes_moved 0.01906, benign_flagged_clean 0.03487, benign_flagged_adv 0.03366, linf_max 0.1, seconds 5.7
+fold 3 seed    7 view C: 1427 attack nodes; clean re-score max |diff| 1.2e-07
+  fold3_seed7_c_fgsm_eps0.1.npz: nodes 1427, detect_clean 0.9993, detect_adv 0.8269, benign_test_nodes_moved 0.0185, benign_flagged_clean 0.03143, benign_flagged_adv 0.02948, linf_max 0.1, seconds 0.4
+  fold3_seed7_c_bim_eps0.1.npz: nodes 1427, detect_clean 0.9993, detect_adv 0.7428, benign_test_nodes_moved 0.0185, benign_flagged_clean 0.03143, benign_flagged_adv 0.02948, linf_max 0.1, seconds 1.6
+  fold3_seed7_c_pgd_eps0.1.npz: nodes 1427, detect_clean 0.9993, detect_adv 0.6174, benign_test_nodes_moved 0.0185, benign_flagged_clean 0.03143, benign_flagged_adv 0.02948, linf_max 0.1, seconds 5.7
+fold 3 seed 2026 view C: 1427 attack nodes; clean re-score max |diff| 1.2e-07
+  fold3_seed2026_c_fgsm_eps0.1.npz: nodes 1427, detect_clean 0.9986, detect_adv 0.8549, benign_test_nodes_moved 0.01897, benign_flagged_clean 0.03394, benign_flagged_adv 0.0332, linf_max 0.1, seconds 0.4
+  fold3_seed2026_c_bim_eps0.1.npz: nodes 1427, detect_clean 0.9986, detect_adv 0.8234, benign_test_nodes_moved 0.01897, benign_flagged_clean 0.03394, benign_flagged_adv 0.0331, linf_max 0.1, seconds 1.7
+  fold3_seed2026_c_pgd_eps0.1.npz: nodes 1427, detect_clean 0.9986, detect_adv 0.7891, benign_test_nodes_moved 0.01906, benign_flagged_clean 0.03394, benign_flagged_adv 0.03282, linf_max 0.1, seconds 5.9

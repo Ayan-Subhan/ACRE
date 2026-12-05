@@ -1,0 +1,8 @@
+# Cover traffic (L3, adds packets): fold0_seed42_mirai-dos_C2_split0_rung5_sweep
+
+The run's best tier 2 edit, plus per minute of each C2 endpoint's C2 traffic, that many DNS exchanges with 192.168.0.2 (62-byte query, 78-byte reply, labelled Benign). Judged by the exact oracle (seed 42's models, clean-fitted rules). Beyond the agreed threat model: it adds packets.
+
+|   cover per minute |   packets added |   windows |   rung3 |   rung3 benign alerts |   rung4 |   rung4 benign alerts |   rung5 |   rung5 benign alerts |   benign windows |   view_A |   view_A_alone |   view_B |   view_B_alone |   view_C |   view_C_alone | resolver windows alerting (rung 4 / 5)   |   seconds |
+|-------------------:|----------------:|----------:|--------:|----------------------:|--------:|----------------------:|--------:|----------------------:|-----------------:|---------:|---------------:|---------:|---------------:|---------:|---------------:|:-----------------------------------------|----------:|
+|                 60 |           33240 |       275 |      11 |                   458 |       5 |                   384 |       8 |                   369 |             9416 |        0 |              9 |        0 |              8 |        5 |            186 | 75 / 0 of 2299                           |     138.8 |
+|                120 |           66480 |       275 |     157 |                   459 |     151 |                   385 |       8 |                   369 |             9416 |        0 |              9 |        0 |              8 |      151 |            188 | 75 / 0 of 2299                           |     140.6 |
