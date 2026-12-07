@@ -1,0 +1,90 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  client:
+    name: Client (type-check and build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: acre/web/client
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: acre/web/client/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: client-dist
+          path: acre/web/client/dist
+          retention-days: 7
+
+  tests:
+    name: Tests (aad, acre, live models)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            acre/web/requirements-server.txt
+      - name: Install (model stack, then the web server; see acre/web/requirements-server.txt)
+        run: |
+          pip install -r requirements.txt
+          pip install -r acre/web/requirements-server.txt
+      - name: Demo bundle (the release the Space image uses, checked against its sha256)
+        run: |
+          url=$(sed -n 's/^ARG BUNDLE_URL=//p' deploy/space/Dockerfile)
+          sha=$(sed -n 's/^ARG BUNDLE_SHA256=//p' deploy/space/Dockerfile)
+          curl -fsSL "$url" -o demo-bundle.tar.gz
+          echo "$sha  demo-bundle.tar.gz" | sha256sum -c -
+          tar -xzf demo-bundle.tar.gz
+      - name: aad tests
+        working-directory: aad
+        run: python -m pytest tests -q
+      - name: acre tests (including the detector's gate and the live models)
+        working-directory: acre
+        run: python -m pytest tests -q -rs
+
+  image:
+    name: Space image (build and smoke test)
+    needs: client
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: client-dist
+          path: acre/web/client/dist
+      - name: Assemble the Space
+        run: bash deploy/space/assemble.sh "$RUNNER_TEMP/space"
+      - name: Build the image
+        run: docker build -t acre-space "$RUNNER_TEMP/space"
+      - name: Run it and smoke test (test case 4 through the live models)
+        run: |
+          docker run -d --name acre -p 7860:7860 -e ACRE_TICK=0.05 acre-space
+          python3 deploy/smoke_test.py http://127.0.0.1:7860 --wait 300
+      - name: Container log
+        if: always()
+        run: docker logs acre 2>&1 | tail -60 || true

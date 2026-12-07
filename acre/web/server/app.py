@@ -65,6 +65,13 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="ACRE demo", lifespan=lifespan)
 
 
+@app.get("/api/version")
+def version():
+    """The git commit this server was deployed from (web/BUILD, written by deploy/space/push.py)."""
+    p = os.path.join(ACRE, "web", "BUILD")
+    return {"commit": open(p, encoding="utf-8").read().strip() if os.path.exists(p) else None}
+
+
 @app.get("/api/state")
 def state():
     return app.state.engine.state()

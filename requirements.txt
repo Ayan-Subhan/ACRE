@@ -14,11 +14,9 @@ tensorflow==2.13.1
 adversarial-robustness-toolbox==1.17.1
 lightgbm==4.3.0  # Gotham view A (acre/scripts/29_gotham_views_firstplan.py)
 
-# acre/web: the live rung 4 demo server. FastAPI needs typing-extensions >= 4.8, above
-# TensorFlow 2.13's declared < 4.6; the Gotham tests pass with 4.16 (Dec 2, 2026)
-fastapi==0.162.5
-uvicorn[standard]==0.54.0
+# acre/web (the live demo server): install acre/web/requirements-server.txt AFTER this file.
+# FastAPI needs typing-extensions >= 4.8, above TensorFlow 2.13's declared < 4.6, so the two
+# cannot be resolved in one pip run.
 
 # dev only - tests/ runs on synthetic fixtures, so it needs no dataset
 pytest==7.4.4
-httpx==0.29.0  # FastAPI's TestClient (acre/tests/test_web.py)

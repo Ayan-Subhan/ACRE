@@ -1,0 +1,7 @@
+# The demo's web server and its test client. Install AFTER the model stack (requirements.txt or
+# requirements-models.txt): TensorFlow 2.13 declares typing-extensions < 4.6, FastAPI needs >= 4.8,
+# so one resolver run refuses them together. Installed second, pip upgrades typing-extensions with a
+# warning; TensorFlow 2.13 works with it (every test passes, Dec 2026).
+fastapi==0.162.5
+uvicorn[standard]==0.54.0
+httpx==0.29.0

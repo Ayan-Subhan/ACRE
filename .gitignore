@@ -61,3 +61,4 @@ acre/artifacts/adversarial*/*
 # the demo cases' model inputs (acre/scripts/38_gotham_demo_cases.py; case 3 is 18 MB)
 acre/artifacts/demo/*_inputs.npz
 acre/artifacts/demo/*.log
+acre/web/BUILD
