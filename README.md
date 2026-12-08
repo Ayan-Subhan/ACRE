@@ -1,5 +1,8 @@
 # ACRE — adversarial-attack detection for IoT intrusion detection
 
+[![CI](https://github.com/Ayan-Subhan/ACRE/actions/workflows/ci.yml/badge.svg)](https://github.com/Ayan-Subhan/ACRE/actions/workflows/ci.yml)
+[![Deploy](https://github.com/Ayan-Subhan/ACRE/actions/workflows/deploy.yml/badge.svg)](https://github.com/Ayan-Subhan/ACRE/actions/workflows/deploy.yml)
+
 Final-year project: an evaluation and extension of the AAD framework (Verma et al., *A Secure
 Adversarial Attack Detector Framework for Monitoring Network Intrusion in IoT Environment*,
 IEEE TCE 71(4), 2025, DOI [10.1109/TCE.2025.3614806](https://doi.org/10.1109/TCE.2025.3614806)).
@@ -24,3 +27,16 @@ explains how to download its dataset and regenerate everything.
 
 The project's earlier history (the IDS2018 reproduction, phases 1–4) is in
 [github.com/Ayan-Subhan/aad](https://github.com/Ayan-Subhan/aad).
+
+## CI/CD
+
+The core module, the live detector in `acre/web`, is built, tested and deployed automatically.
+
+| Stage | Workflow | What it does |
+| --- | --- | --- |
+| CI | `.github/workflows/ci.yml`, on every pull request and push | type-checks and builds the client; runs the `aad` and `acre` test suites, including the detector's gate and the live models on the demo bundle; builds the Space's Docker image and smoke-tests it |
+| CD | `.github/workflows/deploy.yml`, after CI passes on `main` | pushes the image's context to the Hugging Face Space, waits until the Space serves that commit, and smoke-tests it (test case 4 through the live models) |
+
+The models and test-case inputs the demo needs beyond the repository are in the
+[`demo-bundle-v1`](https://github.com/Ayan-Subhan/ACRE/releases/tag/demo-bundle-v1) release (43 MB),
+built by `acre/scripts/39_demo_bundle.py`; CI and the image check it against its sha256.
