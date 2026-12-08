@@ -13,6 +13,7 @@ imbalanced-learn==0.11.0
 tensorflow==2.13.1
 adversarial-robustness-toolbox==1.17.1
 lightgbm==4.3.0  # Gotham view A (acre/scripts/29_gotham_views_firstplan.py)
+dpkt==1.9.8  # the PCAP reader; acre/src/acre/extract/gotham.py imports it at module level
 
 # acre/web (the live demo server): install acre/web/requirements-server.txt AFTER this file.
 # FastAPI needs typing-extensions >= 4.8, above TensorFlow 2.13's declared < 4.6, so the two
