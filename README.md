@@ -34,8 +34,8 @@ The core module, the live detector in `acre/web`, is built, tested and deployed 
 
 | Stage | Workflow | What it does |
 | --- | --- | --- |
-| CI | `.github/workflows/ci.yml`, on every pull request and push | type-checks and builds the client; runs the `aad` and `acre` test suites, including the detector's gate and the live models on the demo bundle; builds the Space's Docker image and smoke-tests it |
-| CD | `.github/workflows/deploy.yml`, after CI passes on `main` | pushes the image's context to the Hugging Face Space, waits until the Space serves that commit, and smoke-tests it (test case 4 through the live models) |
+| CI | `.github/workflows/ci.yml`, on every pull request and push | type-checks and builds the client; runs the `aad` and `acre` test suites, including the detector's gate and the live models on the demo bundle; builds the container image and smoke-tests it |
+| CD | `.github/workflows/deploy.yml`, after CI passes on `main` | builds the image, publishes it to `ghcr.io/ayan-subhan/acre-detector`, rolls it out to the Azure App Service web app, waits until the app serves that commit, and smoke-tests it (test case 4 through the live models) |
 
 The models and test-case inputs the demo needs beyond the repository are in the
 [`demo-bundle-v1`](https://github.com/Ayan-Subhan/ACRE/releases/tag/demo-bundle-v1) release (43 MB),

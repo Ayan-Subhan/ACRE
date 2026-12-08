@@ -52,10 +52,10 @@ jobs:
         run: |
           pip install -r requirements.txt
           pip install -r acre/web/requirements-server.txt
-      - name: Demo bundle (the release the Space image uses, checked against its sha256)
+      - name: Demo bundle (the release the image uses, checked against its sha256)
         run: |
-          url=$(sed -n 's/^ARG BUNDLE_URL=//p' deploy/space/Dockerfile)
-          sha=$(sed -n 's/^ARG BUNDLE_SHA256=//p' deploy/space/Dockerfile)
+          url=$(sed -n 's/^ARG BUNDLE_URL=//p' deploy/image/Dockerfile)
+          sha=$(sed -n 's/^ARG BUNDLE_SHA256=//p' deploy/image/Dockerfile)
           curl -fsSL "$url" -o demo-bundle.tar.gz
           echo "$sha  demo-bundle.tar.gz" | sha256sum -c -
           tar -xzf demo-bundle.tar.gz
@@ -67,7 +67,7 @@ jobs:
         run: python -m pytest tests -q -rs
 
   image:
-    name: Space image (build and smoke test)
+    name: Container image (build and smoke test)
     needs: client
     runs-on: ubuntu-latest
     timeout-minutes: 40
@@ -77,14 +77,14 @@ jobs:
         with:
           name: client-dist
           path: acre/web/client/dist
-      - name: Assemble the Space
-        run: bash deploy/space/assemble.sh "$RUNNER_TEMP/space"
+      - name: Assemble the image context
+        run: bash deploy/image/assemble.sh "$RUNNER_TEMP/image"
       - name: Build the image
-        run: docker build -t acre-space "$RUNNER_TEMP/space"
+        run: docker build --build-arg GIT_SHA=${{ github.sha }} -t acre-detector "$RUNNER_TEMP/image"
       - name: Run it and smoke test (test case 4 through the live models)
         run: |
-          docker run -d --name acre -p 7860:7860 -e ACRE_TICK=0.05 acre-space
-          python3 deploy/smoke_test.py http://127.0.0.1:7860 --wait 300
+          docker run -d --name acre -p 7860:7860 -e ACRE_TICK=0.05 acre-detector
+          python3 deploy/smoke_test.py http://127.0.0.1:7860 --wait 300 --version ${{ github.sha }}
       - name: Container log
         if: always()
         run: docker logs acre 2>&1 | tail -60 || true

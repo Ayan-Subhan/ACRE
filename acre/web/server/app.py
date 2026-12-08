@@ -67,7 +67,7 @@ app = FastAPI(title="ACRE demo", lifespan=lifespan)
 
 @app.get("/api/version")
 def version():
-    """The git commit this server was deployed from (web/BUILD, written by deploy/space/push.py)."""
+    """The git commit this server was built from (web/BUILD, written when the image is built)."""
     p = os.path.join(ACRE, "web", "BUILD")
     return {"commit": open(p, encoding="utf-8").read().strip() if os.path.exists(p) else None}
 
