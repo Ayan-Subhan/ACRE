@@ -6,7 +6,8 @@ name: Deploy
 #
 # Needs, in the repository settings:
 #   secret   AZURE_WEBAPP_PUBLISH_PROFILE  the web app's publish profile (Azure portal: Download publish profile)
-#   variable AZURE_WEBAPP_NAME             the web app's name (its URL is https://<name>.azurewebsites.net)
+#   variable AZURE_WEBAPP_NAME             the web app's name
+# The app's address is read from the publish profile: new apps get a randomised host name.
 # Until both are set, the workflow only publishes the image.
 
 on:
@@ -40,7 +41,7 @@ jobs:
     env:
       SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
       APP: ${{ vars.AZURE_WEBAPP_NAME }}
-      HAVE_PROFILE: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE != '' }}
+      PROFILE: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -68,12 +69,14 @@ jobs:
       - name: Deploy target
         id: target
         run: |
-          if [ -z "$APP" ] || [ "$HAVE_PROFILE" != "true" ]; then
+          if [ -z "$APP" ] || [ -z "$PROFILE" ]; then
             echo "::warning::Image $IMAGE:$SHA published. Set the AZURE_WEBAPP_PUBLISH_PROFILE secret and the AZURE_WEBAPP_NAME variable to deploy it."
             echo "ready=false" >> "$GITHUB_OUTPUT"
           else
             echo "ready=true" >> "$GITHUB_OUTPUT"
-            echo "url=https://$APP.azurewebsites.net" >> "$GITHUB_OUTPUT"
+            url=$(printf '%s' "$PROFILE" | grep -o 'destinationAppUrl="[^"]*"' | head -1 | cut -d'"' -f2)
+            [ -n "$url" ] || url="https://$APP.azurewebsites.net"
+            echo "url=$url" >> "$GITHUB_OUTPUT"
           fi
       - name: Roll out to Azure App Service
         if: steps.target.outputs.ready == 'true'
