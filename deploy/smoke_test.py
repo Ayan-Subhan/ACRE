@@ -1,4 +1,4 @@
-"""Smoke test for a running ACRE demo server (CI's container, or the deployed Space).
+"""Smoke test for a running ACRE demo server (CI's container, or the deployed web app).
 
 Waits for the server to finish loading its models, checks the API, then runs test case 4 through
 the live models and checks the detector flags 136 of its 138 C2 windows, exactly as offline.
